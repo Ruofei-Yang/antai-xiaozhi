@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.antai.xiaozhi.mapper.ListingMapper">
+
+    <resultMap id="listingMap" type="com.antai.xiaozhi.entity.Listing" autoMapping="true">
+        <id property="id" column="id"/>
+        <result property="district" column="district"/>
+        <result property="areaName" column="community_area"/>
+        <result property="communityName" column="community_name"/>
+        <result property="visitCount" column="visit_count"/>
+        <result property="tagNames" column="tag_names"/>
+    </resultMap>
+
+    <sql id="columns">
+        l.*,
+        c.district            AS district,
+        c.area                AS community_area,
+        c.name                AS community_name,
+        (SELECT COALESCE(SUM(v.customer_count), 0) FROM listing_visit v WHERE v.listing_id = l.id) AS visit_count,
+        (SELECT GROUP_CONCAT(t.name ORDER BY t.id SEPARATOR ',')
+           FROM listing_tag lt JOIN tag t ON t.id = lt.tag_id
+          WHERE lt.listing_id = l.id) AS tag_names
+    </sql>
+
+    <sql id="pageWhere">
+        <where>
+            l.deleted_at IS NULL
+            <if test="status != null and status != ''">
+                AND l.status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (c.name LIKE CONCAT('%', #{keyword}, '%')
+                  OR l.room_no LIKE CONCAT('%', #{keyword}, '%')
+                  OR l.crm_no LIKE CONCAT('%', #{keyword}, '%')
+                  OR c.district LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="findPage" resultMap="listingMap">
+        SELECT <include refid="columns"/>
+        FROM listing l JOIN community c ON c.id = l.community_id
+        <include refid="pageWhere"/>
+        ORDER BY l.updated_at DESC, l.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM listing l JOIN community c ON c.id = l.community_id
+        <include refid="pageWhere"/>
+    </select>
+
+    <select id="findById" resultMap="listingMap">
+        SELECT <include refid="columns"/>
+        FROM listing l JOIN community c ON c.id = l.community_id
+        WHERE l.id = #{id} AND l.deleted_at IS NULL
+    </select>
+
+    <select id="findByDedupeKey" resultMap="listingMap">
+        SELECT <include refid="columns"/>
+        FROM listing l JOIN community c ON c.id = l.community_id
+        WHERE l.dedupe_key = #{key} AND l.deleted_at IS NULL
+        LIMIT 1
+    </select>
+
+    <select id="findByCrmNo" resultMap="listingMap">
+        SELECT <include refid="columns"/>
+        FROM listing l JOIN community c ON c.id = l.community_id
+        WHERE l.crm_no = #{crmNo} AND l.deleted_at IS NULL
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.antai.xiaozhi.entity.Listing"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO listing
+            (crm_no, deal_type, property_type, status, community_id, building, unit, room_no,
+             floor, floor_total, rooms, halls, baths, balconies, area, orientation, decoration,
+             property_nature, sale_price, rent_price, unit_price, remark, source_platform,
+             dedupe_key, created_by, updated_by)
+        VALUES
+            (#{crmNo}, #{dealType}, #{propertyType}, #{status}, #{communityId}, #{building}, #{unit}, #{roomNo},
+             #{floor}, #{floorTotal}, #{rooms}, #{halls}, #{baths}, #{balconies}, #{area}, #{orientation}, #{decoration},
+             #{propertyNature}, #{salePrice}, #{rentPrice}, #{unitPrice}, #{remark}, #{sourcePlatform},
+             #{dedupeKey}, #{createdBy}, #{updatedBy})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE listing SET status = #{status}, updated_by = #{memberId}
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <update id="softDelete">
+        UPDATE listing SET deleted_at = NOW(), updated_by = #{memberId}
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <insert id="insertVisit">
+        INSERT INTO listing_visit (listing_id, member_id, visit_date, customer_count, note)
+        VALUES (#{listingId}, #{memberId}, CURDATE(), #{count}, #{note})
+    </insert>
+
+    <insert id="insertReview">
+        INSERT INTO listing_review (listing_id, member_id, type, content)
+        VALUES (#{listingId}, #{memberId}, '评价', #{content})
+    </insert>
+
+    <select id="findVisits" resultType="com.antai.xiaozhi.controller.dto.VisitVO">
+        SELECT v.id, m.name AS memberName,
+               DATE_FORMAT(v.visit_date, '%Y-%m-%d') AS visitDate,
+               v.customer_count AS customerCount, v.note
+        FROM listing_visit v LEFT JOIN member m ON m.id = v.member_id
+        WHERE v.listing_id = #{listingId}
+        ORDER BY v.visit_date DESC, v.id DESC
+    </select>
+
+    <select id="findComments" resultType="com.antai.xiaozhi.controller.dto.CommentVO">
+        SELECT r.id, m.name AS memberName, r.type, r.content,
+               DATE_FORMAT(r.created_at, '%Y-%m-%d %H:%i') AS createdAt
+        FROM listing_review r LEFT JOIN member m ON m.id = r.member_id
+        WHERE r.listing_id = #{listingId}
+        ORDER BY r.id DESC
+    </select>
+
+    <select id="totalVisits" resultType="long">
+        SELECT COALESCE(SUM(v.customer_count), 0)
+        FROM listing_visit v JOIN listing l ON l.id = v.listing_id
+        WHERE l.deleted_at IS NULL
+    </select>
+
+</mapper>

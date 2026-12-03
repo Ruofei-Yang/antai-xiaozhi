@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "创作空间",
+  "usingComponents": {
+    "xiaozhi": "/components/xiaozhi/index"
+  }
+}

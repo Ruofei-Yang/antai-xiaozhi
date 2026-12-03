@@ -1,0 +1,84 @@
+<view class="page">
+  <view class="head">
+    <view class="h1">房源池</view>
+    <view class="head-sub">门店共享主记录</view>
+  </view>
+
+  <view class="hero">
+    <view class="row between">
+      <text class="hero-kicker">门店房源总览</text>
+      <view class="hero-chip">实时同步</view>
+    </view>
+    <view class="hero-row">
+      <text class="hero-num">{{totalAll}}</text>
+      <text class="hero-unit">套 / 在册</text>
+    </view>
+    <view class="hero-stats">
+      <view class="hero-stat">
+        <view class="n">{{onSaleCount}}</view>
+        <view class="l">在售</view>
+      </view>
+      <view class="hero-stat">
+        <view class="n">{{visitCount}}</view>
+        <view class="l">带看次数</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="search">
+    <view class="search-dot"></view>
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="搜小区、房号、备注"
+      placeholder-class="ph"
+      confirm-type="search"
+      bindinput="onSearch"
+    />
+  </view>
+
+  <view class="seg">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="seg-item {{status === item.key ? 'on' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onTab"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="list-bar">
+    <text class="list-count">筛选结果 {{total}} 套</text>
+    <text class="list-note">门店实时数据</text>
+  </view>
+
+  <view wx:if="{{list.length === 0}}" class="empty">
+    <view class="empty-rule"></view>
+    <view class="empty-title">还没有房源</view>
+    <view class="empty-sub">粘贴一段房源文本，30 秒录第一条</view>
+    <view class="btn btn-ghost btn-sm empty-btn" bindtap="onAdd">录入第一条</view>
+  </view>
+
+  <view
+    wx:for="{{list}}"
+    wx:key="id"
+    class="card lcard"
+    data-id="{{item.id}}"
+    bindtap="onOpen"
+  >
+    <view class="lcard-head">
+      <view class="grow lcard-main">
+        <view class="loc">{{item.locText}}</view>
+        <view class="meta">{{item.layoutText}} · {{item.areaText}} · {{item.floorText}}</view>
+      </view>
+      <view class="{{item.statusClass}}">{{item.statusText}}</view>
+    </view>
+    <view class="lcard-foot">
+      <view class="price">{{item.priceText}}</view>
+      <view class="lcard-sub">{{item.visitText}} · {{item.source}}</view>
+    </view>
+  </view>
+
+  <view class="fab" bindtap="onAdd">＋</view>
+  <xiaozhi />
+</view>

@@ -1,0 +1,50 @@
+.loc {
+  font-size: 34rpx; font-weight: 600; line-height: 1.45;
+  flex: 1; margin-right: 16rpx; color: var(--ink);
+}
+
+.pricebox {
+  margin-top: 24rpx; padding: 24rpx;
+  background: var(--blue-soft);
+  border: 1rpx solid #DCE8FF;
+  border-radius: 14rpx;
+}
+.price-label { font-size: 22rpx; color: #55719F; }
+.price-row { margin-top: 6rpx; }
+.price.big { font-size: 56rpx; font-weight: 600; color: var(--blue-deep); }
+.price-meta { font-size: 23rpx; color: #55719F; }
+
+.source {
+  color: var(--faint); font-size: 23rpx;
+  margin-top: 20rpx;
+}
+
+.grid { display: flex; flex-wrap: wrap; }
+.cell {
+  width: 50%; box-sizing: border-box;
+  padding: 18rpx 16rpx 18rpx 0;
+  border-top: 1rpx solid var(--line);
+}
+.cell:nth-child(-n+2) { border-top: none; }
+.cell-label { color: var(--faint); font-size: 23rpx; }
+.cell-value {
+  font-size: 29rpx; font-weight: 500; color: var(--ink);
+  margin-top: 6rpx;
+}
+
+.line {
+  display: flex; align-items: flex-start;
+  font-size: 27rpx; color: var(--ink-2);
+  margin-top: 16rpx; line-height: 1.7;
+}
+.dot {
+  width: 6rpx; height: 6rpx; border-radius: 3rpx;
+  background: var(--blue); margin: 15rpx 14rpx 0 0; flex-shrink: 0;
+}
+
+.card .btn-sm { margin-top: 24rpx; }
+.actions { margin-top: 30rpx; }
+.danger {
+  text-align: center; color: var(--red); font-size: 26rpx;
+  margin-top: 30rpx; padding: 18rpx;
+}

@@ -1,0 +1,43 @@
+<view class="xiaozhi" style="bottom: calc(200rpx + {{kb}}px)">
+  <view class="bubble {{bubble ? 'show' : ''}}" catchtap="closeBubble">
+    <view class="bubble-text">{{reply}}</view>
+    <view wx:for="{{items}}" wx:key="id" class="bubble-item" data-id="{{item.id}}" catchtap="onItemTap">
+      <view class="bi-title">{{item.title}}</view>
+      <view class="bi-meta">{{item.meta}}</view>
+      <view class="bi-price">{{item.price}}</view>
+    </view>
+
+    <view wx:if="{{taskId}}" class="bubble-action" catchtap="onGoIntake">去确认这条房源 ›</view>
+  </view>
+
+  <view class="panel {{open ? 'show' : ''}}">
+    <view class="panel-title">小智</view>
+    <textarea
+      class="panel-input"
+      value="{{text}}"
+      placeholder="想找什么房？也可以说：帮我录一套房…"
+      placeholder-class="panel-ph"
+      auto-height
+      maxlength="500"
+      cursor-spacing="24"
+      show-confirm-bar="{{false}}"
+      adjust-position="{{false}}"
+      bindinput="onInput"
+      bindkeyboardheightchange="onKeyboard"
+    />
+    <view class="panel-actions">
+      <view class="panel-hint">回车换行，点右侧发送</view>
+      <view class="panel-send" bindtap="onSend">{{loading ? '…' : '发送'}}</view>
+    </view>
+    <view
+      class="panel-voice {{recording ? 'rec' : ''}}"
+      bindtouchstart="onVoiceStart"
+      bindtouchend="onVoiceEnd"
+      bindtouchcancel="onVoiceEnd"
+    >{{recording ? '松手结束' : '按住说话'}}</view>
+  </view>
+
+  <view class="ball {{open ? 'open' : ''}}" bindtap="toggle">
+    <view class="ball-txt">{{loading ? '…' : '智'}}</view>
+  </view>
+</view>

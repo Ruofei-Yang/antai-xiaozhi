@@ -1,0 +1,79 @@
+<view class="page">
+  <view class="head">
+    <view class="h1">创作</view>
+    <view class="head-sub">选房源、出文案、做海报</view>
+  </view>
+
+  <view wx:if="{{listings.length === 0}}" class="empty">
+    <view class="empty-rule"></view>
+    <view class="empty-title">还没有房源</view>
+    <view class="empty-sub">先去录入一条再来创作</view>
+    <view class="btn btn-ghost btn-sm empty-btn" bindtap="onGoListings">去房源池</view>
+  </view>
+
+  <block wx:else>
+    <!-- 文案 -->
+    <view class="card">
+      <view class="sec">
+        <view class="sec-bar"></view>
+        <view class="sec-title">房源文案</view>
+        <view class="sec-more">{{styles.length}} 种文风</view>
+      </view>
+
+      <picker mode="selector" range="{{copyNames}}" value="{{copyIndex}}" bindchange="onPickCopy">
+        <view class="picker-row">
+          <view class="picker-label">房源</view>
+          <view class="grow picker-text">{{copyNames[copyIndex] || '请选择房源'}}</view>
+          <text class="chev">›</text>
+        </view>
+      </picker>
+
+      <view class="seg">
+        <view
+          wx:for="{{styles}}"
+          wx:key="key"
+          class="seg-item {{style === item.key ? 'on' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onStyle"
+        >{{item.label}}</view>
+      </view>
+
+      <view class="btn btn-primary make" bindtap="onMakeCopy">{{copyLoading ? '生成中…' : '生成文案'}}</view>
+
+      <textarea wx:if="{{copyText}}" class="editor" value="{{copyText}}" auto-height maxlength="800" bindinput="onEditCopy" />
+
+      <view wx:if="{{copyText}}" class="btn btn-ghost btn-sm copy-btn" bindtap="onCopyText">复制文案</view>
+    </view>
+
+    <!-- 海报 -->
+    <view class="card">
+      <view class="sec">
+        <view class="sec-bar"></view>
+        <view class="sec-title">房源海报</view>
+        <view class="sec-more">已选 {{checkedCount}} / {{max}}</view>
+      </view>
+
+      <view
+        wx:for="{{listings}}"
+        wx:key="id"
+        class="row-item {{item.checked ? 'on' : ''}}"
+        data-index="{{index}}"
+        bindtap="onToggle"
+      >
+        <view class="tick">{{item.checked ? '✓' : ''}}</view>
+        <view class="grow">
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-meta">{{item.meta}}</view>
+        </view>
+      </view>
+
+      <view class="btn btn-primary make" bindtap="onMakePoster">{{posterLoading ? '生成中…' : '生成海报'}}</view>
+
+      <block wx:if="{{posterPath}}">
+        <image class="poster-img" src="{{posterPath}}" mode="widthFix" bindtap="onPreview" />
+        <view class="btn btn-ghost btn-sm save-btn" bindtap="onSavePoster">保存到相册（{{posterCount}} 套）</view>
+      </block>
+    </view>
+  </block>
+  <xiaozhi />
+</view>

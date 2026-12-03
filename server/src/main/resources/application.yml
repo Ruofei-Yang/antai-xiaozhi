@@ -1,0 +1,69 @@
+server:
+  port: 8080
+
+spring:
+  profiles:
+    # 本地私有配置放 application-local.yml（已 gitignore），缺失也不会报错
+    active: local
+  servlet:
+    # 语音上传 10MB 上限；截图走 base64 JSON，不经过 multipart
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/antai_xiaozhi?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    default-fetch-size: 100
+
+logging:
+  level:
+    com.antai.xiaozhi.mapper: debug
+
+app:
+  jwt:
+    # 生产环境换成 32 位以上随机串，且不要提交到 git
+    secret: antai-xiaozhi-dev-secret-change-me-0123456789
+    ttl-hours: 168
+  wx:
+    appid: wx1dbaa1916ac7f80a
+    # 小程序后台「开发管理 - 开发设置」里的 AppSecret，没有就留空，用 mock 模式
+    secret: ""
+    # true: 不调微信接口，直接把 code 当成 mock 用户（本地学习用）
+    mock: true
+    mock-openid: mock_1
+  ai:
+    # 关掉就退回纯规则解析，用于对比与降级测试
+    enabled: true
+    base-url: https://api.deepseek.com
+    model: deepseek-chat
+    # 优先读环境变量；本地可用 application-local.yml 覆盖
+    api-key: ${DEEPSEEK_API_KEY:}
+    timeout-ms: 30000
+    max-tokens: 800
+    temperature: 0.0
+    # 模型失败时是否退回规则。false = 直接报错，不偷偷降级
+    rule-fallback: false
+    # 仍然在本地跑规则做价格/面积交叉校验（只加警告）
+    cross-check: true
+  media:
+    base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    key: ${DASHSCOPE_API_KEY:}
+    vl-model: qwen3-vl-plus
+    asr-model: qwen3-asr-flash
+    timeout-ms: 60000
+  link:
+    # 链接解析总开关
+    enabled: true
+    # 本地测试才打开；生产必须 false，否则可被用来扫内网
+    allow-private: false
+    timeout-ms: 8000
+    max-bytes: 524288
+    rate-per-minute: 3
+    max-text-chars: 5000

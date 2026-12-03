@@ -1,0 +1,32 @@
+.intro-title { font-size: 32rpx; font-weight: 600; }
+.intro-text {
+  font-size: 27rpx; color: var(--ink-2);
+  line-height: 1.85; margin-top: 14rpx;
+}
+.intro-foot {
+  display: flex; align-items: center;
+  margin-top: 22rpx; padding-top: 20rpx;
+  border-top: 1rpx solid var(--line);
+  font-size: 23rpx; color: var(--faint);
+}
+.live-dot {
+  width: 8rpx; height: 8rpx; border-radius: 4rpx;
+  background: var(--blue); margin-right: 12rpx;
+}
+
+.plan {
+  display: flex; align-items: flex-start;
+  padding: 24rpx 0;
+  border-top: 1rpx solid var(--line);
+}
+.plan.first { border-top: none; padding-top: 8rpx; }
+.plan-no {
+  width: 64rpx; flex-shrink: 0;
+  font-size: 22rpx; font-weight: 600; color: var(--blue);
+  letter-spacing: 0.06em; margin-top: 5rpx;
+}
+.plan-title { font-size: 29rpx; font-weight: 600; color: var(--ink); }
+.plan-desc {
+  font-size: 24rpx; color: var(--muted);
+  line-height: 1.7; margin-top: 6rpx;
+}

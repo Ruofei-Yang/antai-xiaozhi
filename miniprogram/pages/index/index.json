@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "房源池",
+  "usingComponents": {
+    "xiaozhi": "/components/xiaozhi/index"
+  }
+}

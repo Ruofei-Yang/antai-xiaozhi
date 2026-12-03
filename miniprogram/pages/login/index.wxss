@@ -1,0 +1,53 @@
+.login { padding-top: 60rpx; }
+
+.brand { text-align: center; margin-bottom: 44rpx; }
+.logo {
+  width: 112rpx; height: 112rpx;
+  border-radius: 28rpx;
+  background: var(--blue);
+  border-bottom: 4rpx solid var(--blue-deep);
+  margin: 0 auto 26rpx;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-mark { width: 64rpx; }
+.brand-sub {
+  color: var(--muted); font-size: 26rpx;
+  letter-spacing: 0.08em; margin-top: 10rpx;
+}
+
+.login-desc {
+  color: var(--muted); font-size: 27rpx;
+  line-height: 1.85; margin-top: 14rpx;
+}
+.login-main { margin-top: 28rpx; }
+.login-note {
+  text-align: center; font-size: 22rpx;
+  color: var(--faint); margin-top: 16rpx;
+}
+
+.debug {
+  background: #F9FBFE;
+  border: 1rpx dashed var(--line-strong);
+}
+.debug-title { font-size: 27rpx; font-weight: 600; color: var(--ink); }
+.debug-tag {
+  font-size: 19rpx; font-weight: 600; letter-spacing: 0.08em;
+  color: var(--blue); background: var(--blue-soft);
+  padding: 4rpx 12rpx; border-radius: 6rpx;
+}
+.debug-desc { font-size: 24rpx; color: var(--muted); margin-top: 8rpx; }
+
+.accounts { display: flex; flex-wrap: wrap; margin-top: 22rpx; }
+.acc {
+  padding: 12rpx 26rpx; margin: 0 14rpx 14rpx 0;
+  border-radius: 8rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--line-strong);
+  color: var(--ink-2);
+  font-size: 26rpx;
+}
+
+.foot {
+  text-align: center; margin-top: 44rpx;
+  line-height: 2; font-size: 22rpx; color: var(--faint);
+}

@@ -1,0 +1,73 @@
+<view class="page">
+  <view class="head">
+    <view class="h1">个人</view>
+    <view class="head-sub">账号、门店数据与设置</view>
+  </view>
+
+  <view class="profile-card">
+    <view class="profile-inner">
+      <view class="avatar">{{initial}}</view>
+      <view class="grow">
+        <view class="name">{{name}}</view>
+        <view class="slogan">{{slogan}}</view>
+      </view>
+      <view class="login-btn" bindtap="onLogin">{{name === '未登录' ? '去登录' : '切换'}}</view>
+    </view>
+  </view>
+
+  <view class="card stats">
+    <view class="stat">
+      <view class="num">{{listingCount}}</view>
+      <view class="stat-label">房源</view>
+    </view>
+    <view class="stat-line"></view>
+    <view class="stat">
+      <view class="num">{{visitCount}}</view>
+      <view class="stat-label">带看</view>
+    </view>
+    <view class="stat-line"></view>
+    <view class="stat">
+      <view class="num">{{todoCount}}</view>
+      <view class="stat-label">今日待办</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="sec">
+      <view class="sec-bar"></view>
+      <view class="sec-title">完成热力图</view>
+      <view class="sec-more">近 8 周</view>
+    </view>
+    <view class="grid">
+      <view wx:for="{{cells}}" wx:key="k" class="cell lv{{item.level}}"></view>
+    </view>
+    <view class="legend">
+      <text class="legend-text">少</text>
+      <view class="legend-cell lv1"></view>
+      <view class="legend-cell lv2"></view>
+      <view class="legend-cell lv3"></view>
+      <view class="legend-cell lv4"></view>
+      <text class="legend-text">多</text>
+    </view>
+    <view class="note">待办功能在 P1 开放，这里暂时没有数据</view>
+  </view>
+
+  <view class="card">
+    <view class="sec"><view class="sec-bar"></view><view class="sec-title">账号与设置</view></view>
+    <view class="row between entry" bindtap="onMembers">
+      <view class="entry-text">成员管理</view>
+      <view class="entry-value">店长可见 · P1<text class="chev">›</text></view>
+    </view>
+    <view class="divider"></view>
+    <view class="row between entry" bindtap="onLogin">
+      <view class="entry-text">账号与登录</view>
+      <view class="entry-value">JWT · 7 天有效<text class="chev">›</text></view>
+    </view>
+    <view class="divider"></view>
+    <view class="row between entry" bindtap="onLogout">
+      <view class="entry-text">退出登录</view>
+      <view class="entry-value">清本地 token<text class="chev">›</text></view>
+    </view>
+  </view>
+  <xiaozhi />
+</view>

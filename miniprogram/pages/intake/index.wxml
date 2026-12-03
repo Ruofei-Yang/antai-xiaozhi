@@ -1,0 +1,138 @@
+<view class="page">
+  <view class="notice">
+    <view class="notice-dot"></view>
+    <view class="notice-text">粘贴房源文字，或直接粘贴小红书 / 贝壳 / 安居客的分享链接。字段核对后再入库。</view>
+  </view>
+
+  <view class="card hint-card" wx:if="{{sourceHint}}">
+    <view class="muted">{{sourceHint}}</view>
+  </view>
+
+  <view class="card hint-card warn-hint" wx:if="{{dedupeHint}}">
+    <view>{{dedupeHint}}</view>
+  </view>
+
+  <view class="card">
+    <view class="sec"><view class="sec-bar"></view><view class="sec-title">粘贴房源文本</view></view>
+    <textarea
+      class="input-area"
+      value="{{text}}"
+      placeholder="例：万科城市之光 3栋2单元1802 3室2厅1卫 89.5平 精装 320万 满五唯一"
+      placeholder-class="ph"
+      maxlength="2000"
+      bindinput="onInput"
+      auto-height
+    />
+    <view class="btn btn-primary parse-btn" bindtap="onParse">{{loading ? '解析中…' : '解析'}}</view>
+
+    <view class="alt-row">
+      <view class="alt-btn" bindtap="onPickImage">{{imageLoading ? '识别中…' : '截图识别'}}</view>
+      <view
+        class="alt-btn {{recording ? 'rec' : ''}}"
+        bindtouchstart="onVoiceStart"
+        bindtouchend="onVoiceEnd"
+        bindtouchcancel="onVoiceEnd"
+      >{{recording ? '松手结束' : '按住说话'}}</view>
+    </view>
+  </view>
+
+  <block wx:if="{{parsed}}">
+    <view class="card tip" wx:if="{{matched.length}}">
+      <view class="muted">已识别：{{matched}}</view>
+    </view>
+
+    <view class="card warn" wx:if="{{warnings.length}}">
+      <view class="warn-title">需要你确认</view>
+      <view wx:for="{{warnings}}" wx:key="*this" class="warn-item">· {{item}}</view>
+    </view>
+
+    <view class="card">
+      <view class="sec"><view class="sec-bar"></view><view class="sec-title">字段确认</view></view>
+
+      <view class="seg dealtype">
+        <view class="seg-item {{draft.dealType === '出售' ? 'on' : ''}}" data-type="出售" bindtap="onDealType">出售</view>
+        <view class="seg-item {{draft.dealType === '出租' ? 'on' : ''}}" data-type="出租" bindtap="onDealType">出租</view>
+      </view>
+
+      <view class="field">
+        <view class="label">小区名 *</view>
+        <input class="value" value="{{draft.community}}" data-field="community" bindinput="onField" placeholder="去重依赖它" placeholder-class="ph" />
+      </view>
+      <view class="row">
+        <view class="field half">
+          <view class="label">座栋</view>
+          <input class="value" value="{{draft.building}}" data-field="building" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        </view>
+        <view class="field half">
+          <view class="label">单元</view>
+          <input class="value" value="{{draft.unit}}" data-field="unit" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        </view>
+      </view>
+      <view class="row">
+        <view class="field half">
+          <view class="label">房号</view>
+          <input class="value" value="{{draft.roomNo}}" data-field="roomNo" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        </view>
+        <view class="field half">
+          <view class="label">装修</view>
+          <picker mode="selector" range="{{decorations}}" value="{{decorIndex}}" bindchange="onDecor">
+            <view class="value picker">{{draft.decoration || '请选择'}}<text class="chev">›</text></view>
+          </picker>
+        </view>
+      </view>
+      <view class="row">
+        <view class="field half">
+          <view class="label">楼层</view>
+          <input class="value" type="number" value="{{draft.floor}}" data-field="floor" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        </view>
+        <view class="field half">
+          <view class="label">总层数</view>
+          <input class="value" type="number" value="{{draft.floorTotal}}" data-field="floorTotal" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        </view>
+      </view>
+      <view class="row">
+        <view class="field third">
+          <view class="label">室</view>
+          <input class="value" type="number" value="{{draft.rooms}}" data-field="rooms" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        </view>
+        <view class="field third">
+          <view class="label">厅</view>
+          <input class="value" type="number" value="{{draft.halls}}" data-field="halls" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        </view>
+        <view class="field third">
+          <view class="label">卫</view>
+          <input class="value" type="number" value="{{draft.baths}}" data-field="baths" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        </view>
+      </view>
+      <view class="row">
+        <view class="field half">
+          <view class="label">面积 ㎡</view>
+          <input class="value" type="digit" value="{{draft.area}}" data-field="area" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        </view>
+        <view class="field half">
+          <view class="label">单价 元/㎡</view>
+          <input class="value" type="number" value="{{draft.unitPrice}}" data-field="unitPrice" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        </view>
+      </view>
+      <view class="row">
+        <view class="field half">
+          <view class="label">售价 万</view>
+          <input class="value" type="digit" value="{{draft.salePrice}}" data-field="salePrice" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        </view>
+        <view class="field half">
+          <view class="label">租价 元/月</view>
+          <input class="value" type="digit" value="{{draft.rentPrice}}" data-field="rentPrice" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        </view>
+      </view>
+      <view class="field last">
+        <view class="label">备注</view>
+        <input class="value" value="{{draft.remark}}" data-field="remark" bindinput="onField" placeholder="满五唯一 / 急售" placeholder-class="ph" />
+      </view>
+    </view>
+
+    <view class="row actions">
+      <view class="btn btn-ghost grow" bindtap="onCancel">取消</view>
+      <view class="btn btn-primary grow" style="margin-left: 16rpx" bindtap="onSave">确认入库</view>
+    </view>
+  </block>
+</view>

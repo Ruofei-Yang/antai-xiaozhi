@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "个人",
+  "usingComponents": {
+    "xiaozhi": "/components/xiaozhi/index"
+  }
+}

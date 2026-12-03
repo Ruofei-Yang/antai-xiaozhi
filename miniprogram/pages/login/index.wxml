@@ -1,0 +1,37 @@
+<view class="page login">
+  <view class="brand">
+    <view class="logo">
+      <image class="logo-mark" src="/assets/mark-white.png" mode="widthFix" />
+    </view>
+    <view class="h1">安泰小智</view>
+    <view class="brand-sub">门店房源协作 · 内容生产</view>
+  </view>
+
+  <view class="card">
+    <view class="sec"><view class="sec-bar"></view><view class="sec-title">微信登录</view></view>
+    <view class="login-desc">登录后同步门店房源与创作记录。数据保存在门店后台，换设备也能继续。</view>
+    <view class="btn btn-primary login-main" bindtap="onLogin">
+      {{loading ? '登录中…' : '微信授权登录'}}
+    </view>
+    <view class="login-note">仅限门店成员使用</view>
+  </view>
+
+  <view class="card debug">
+    <view class="row between">
+      <view class="debug-title">测试账号</view>
+      <view class="debug-tag">MOCK</view>
+    </view>
+    <view class="debug-desc">仅本地调试可见，生产环境关闭。</view>
+    <view class="accounts">
+      <view
+        wx:for="{{accounts}}"
+        wx:key="openid"
+        class="acc"
+        data-openid="{{item.openid}}"
+        bindtap="onAccount"
+      >{{item.name}}</view>
+    </view>
+  </view>
+
+  <view class="foot">登录即代表同意门店内部使用规范<br/>数据不对外发布，不做自动外呼</view>
+</view>

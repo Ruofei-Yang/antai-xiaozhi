@@ -1,0 +1,29 @@
+<view class="page">
+  <view class="head">
+    <view class="h1">客户</view>
+    <view class="head-sub">需求、档案与跟进，一次理清</view>
+  </view>
+
+  <view class="card">
+    <view class="row between">
+      <view class="intro-title">客户模块</view>
+      <view class="pill">P1 · 规划中</view>
+    </view>
+    <view class="intro-text">按需求规格，客户能力排在 P0 之后。先把「录房源 → 出文案」跑通，再挂客户档案。</view>
+    <view class="intro-foot">
+      <view class="live-dot"></view>
+      <text>当前可用：房源池 / 录入 / 创作</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="sec"><view class="sec-bar"></view><view class="sec-title">计划中的能力</view></view>
+    <view wx:for="{{planned}}" wx:key="no" class="plan {{index === 0 ? 'first' : ''}}">
+      <view class="plan-no">{{item.no}}</view>
+      <view class="grow">
+        <view class="plan-title">{{item.title}}</view>
+        <view class="plan-desc">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+</view>
