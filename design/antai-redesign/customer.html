@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="dsh-design" content="miniprogram">
+<title>安泰小智 · 客户</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .screen{padding:44px 14px 124px;min-height:812px;}
+
+  .topbar{height:44px;display:flex;align-items:center;}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0;}
+  .brand-tile{
+    width:27px;height:27px;border-radius:7px;flex-shrink:0;
+    background:var(--red);color:#FFF7F3;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:15px;font-weight:700;line-height:1;
+    box-shadow:0 2px 0 var(--red-deep),0 5px 10px -6px rgba(138,11,22,.55);
+  }
+  .brand-name{font-size:13px;font-weight:700;letter-spacing:.07em;white-space:nowrap;}
+  .store{
+    font-size:12px;color:var(--muted);white-space:nowrap;
+    padding-left:9px;border-left:1px solid var(--line-strong);
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .title-row{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .title-row h1{margin:0;font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.15;letter-spacing:.02em;}
+  .add-btn{
+    display:flex;align-items:center;gap:5px;height:44px;padding:0 15px;flex-shrink:0;
+    background:var(--red);color:#FFF7F3;border-radius:11px;
+    font-size:13px;font-weight:600;letter-spacing:.02em;
+    box-shadow:var(--shadow-btn);
+    transition:transform .12s var(--ease),box-shadow .12s var(--ease);
+  }
+  .add-btn .ic{width:15px;height:15px;stroke-width:2.4;}
+  .add-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--red-deep);}
+
+  .pulse{
+    margin-top:28px;padding:13px 4px;display:flex;align-items:center;
+    background:linear-gradient(180deg,#FFFFFF 0%,#FFFAF6 100%);
+    border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-card);
+  }
+  .pm{flex:1;padding:0 14px;min-width:0;}
+  .pm:first-child{padding-left:16px;}
+  .pm + .pm{border-left:1px solid var(--line);}
+  .pm b{display:block;font-size:23px;font-weight:700;line-height:1.25;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  .pm span{display:block;margin-top:3px;font-size:12px;color:var(--muted);white-space:nowrap;}
+  .pm.red b{color:var(--red);}
+
+  .seg-tabs{display:flex;gap:22px;margin-top:16px;border-bottom:1px solid var(--line);}
+  .seg-tab{
+    position:relative;min-height:46px;min-width:44px;padding:0 2px;
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    color:var(--faint);font-size:13px;font-weight:500;
+  }
+  .seg-tab.on{color:var(--ink);font-weight:600;}
+  .seg-tab.on::after{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;
+    background:var(--red);border-radius:3px 3px 0 0;
+  }
+
+  .alert{
+    width:100%;margin-top:12px;min-height:48px;padding:0 12px;
+    display:flex;align-items:center;gap:8px;text-align:left;
+    background:var(--red-tint);border:1px solid #F0D2CB;border-radius:11px;
+    color:var(--red-deep);font-size:12px;font-weight:600;
+  }
+  .alert i{width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0;}
+  .alert .ic{margin-left:auto;width:15px;height:15px;stroke-width:2;}
+
+  .list{margin-top:12px;display:flex;flex-direction:column;gap:10px;}
+
+  .cust{
+    width:100%;display:flex;align-items:center;gap:11px;text-align:left;
+    padding:13px 13px 13px 14px;
+    background:linear-gradient(180deg,#FFFFFF 0%,#FFFBF7 100%);
+    border:1px solid var(--line);border-bottom-color:var(--line-strong);
+    border-radius:13px;box-shadow:var(--shadow-card);
+    transition:box-shadow .22s ease,transform .35s var(--ease);
+  }
+  .cust:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 6px rgba(74,32,22,.12);}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:17px;font-weight:700;
+    border:1px solid transparent;
+  }
+  .cust.pending .avatar{background:var(--red-soft);color:var(--red-deep);border-color:#F2D3CD;}
+  .cust.visited .avatar{background:#F1EADF;color:var(--ink-2);border-color:#E6D9C7;}
+  .cust.new .avatar{background:#FFF6F4;color:var(--red);border-color:#F2D9D3;}
+
+  .cust-main{flex:1;min-width:0;}
+  .cust-top{display:flex;align-items:center;gap:6px;min-width:0;}
+  .cust-top b{font-size:16px;font-weight:600;line-height:1.35;}
+  .tag{
+    flex-shrink:0;padding:1px 6px;border-radius:4px;
+    font-size:12px;font-weight:600;line-height:1.5;font-style:normal;
+  }
+  .pending .tag{background:var(--red-soft);color:var(--red-deep);}
+  .visited .tag{background:#F1EADF;color:#5F5145;}
+  .new .tag{background:#FFF6F4;color:var(--red);border:1px solid #F2D9D3;}
+  .cust-time{margin-left:auto;font-size:12px;color:var(--faint);white-space:nowrap;}
+  .cust-line{display:block;margin-top:4px;font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cust-next{display:block;margin-top:2px;font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cust > .ic{width:15px;height:15px;color:var(--line-strong);flex-shrink:0;stroke-width:2.2;}
+
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--surface);border-top:1px solid var(--line);
+    padding-bottom:34px;
+    box-shadow:0 -10px 24px -20px rgba(74,32,22,.4);
+  }
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);height:52px;}
+  .tab{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:var(--faint);font-size:12px;text-decoration:none;
+  }
+  .tab .ic{width:21px;height:21px;stroke-width:1.7;}
+  .tab.on{color:var(--red);font-weight:600;}
+  .tab.on .ic{stroke-width:2;}
+  .tab.pop .ic{animation:tabPop .34s var(--ease);}
+  .tab.on::before{
+    content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:24px;height:2px;background:var(--red);border-radius:0 0 3px 3px;
+  }
+</style>
+</head>
+<body>
+<div class="bg-photo" aria-hidden="true"></div>
+<main class="screen">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tile" aria-hidden="true">安</span>
+      <span class="brand-name">安泰小智</span>
+      <span class="store">红桥 · 邵公庄店</span>
+    </div>
+  </header>
+
+  <div class="title-row">
+    <h1>客户</h1>
+    <button class="add-btn">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"></use></svg>新增
+    </button>
+  </div>
+
+  <section class="pulse" aria-label="客户概览">
+    <div class="pm"><b>12</b><span>在跟客户</span></div>
+    <div class="pm red"><b>3</b><span>今日要联系</span></div>
+    <div class="pm"><b>5</b><span>本周带看</span></div>
+  </section>
+
+  <div class="seg-tabs" role="tablist" aria-label="客户状态">
+    <button class="seg-tab on" role="tab" aria-selected="true" data-filter="all">全部</button>
+    <button class="seg-tab" role="tab" aria-selected="false" data-filter="pending">待跟进</button>
+    <button class="seg-tab" role="tab" aria-selected="false" data-filter="visited">已带看</button>
+  </div>
+
+  <button class="alert">
+    <i aria-hidden="true"></i>
+    <span>今天要联系 3 位客户</span>
+    <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+  </button>
+
+  <div class="list">
+    <button data-rise data-bump data-group="pending" class="cust pending" aria-label="王姐，待回访，仁爱花园，预算 120 到 140 万，周五复看">
+      <span class="avatar" aria-hidden="true">王</span>
+      <span class="cust-main">
+        <span class="cust-top"><b>王姐</b><em class="tag">待回访</em><span class="cust-time">12/2</span></span>
+        <span class="cust-line">仁爱花园 · 120–140 万</span>
+        <span class="cust-next">周五复看</span>
+      </span>
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </button>
+
+    <button data-rise data-bump data-group="pending" class="cust pending" aria-label="李先生，待回访，君隆广场，预算 90 到 100 万，今天回访">
+      <span class="avatar" aria-hidden="true">李</span>
+      <span class="cust-main">
+        <span class="cust-top"><b>李先生</b><em class="tag">待回访</em><span class="cust-time">3 天前</span></span>
+        <span class="cust-line">君隆广场 · 90–100 万</span>
+        <span class="cust-next">今天回访</span>
+      </span>
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </button>
+
+    <button data-rise data-bump data-group="visited" class="cust visited" aria-label="陈女士，已带看，万科城市之光，预算 250 到 300 万，已看 3 套">
+      <span class="avatar" aria-hidden="true">陈</span>
+      <span class="cust-main">
+        <span class="cust-top"><b>陈女士</b><em class="tag">已带看</em><span class="cust-time">12/1</span></span>
+        <span class="cust-line">万科城市之光 · 250–300 万</span>
+        <span class="cust-next">已看 3 套，想再看</span>
+      </span>
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </button>
+
+    <button data-rise data-bump data-group="pending" class="cust new" aria-label="赵先生，新客户，远洋新干线，预算 300 万以上，未联系">
+      <span class="avatar" aria-hidden="true">赵</span>
+      <span class="cust-main">
+        <span class="cust-top"><b>赵先生</b><em class="tag">新客户</em><span class="cust-time">今天</span></span>
+        <span class="cust-line">远洋新干线 · 300 万以上</span>
+        <span class="cust-next">未联系</span>
+      </span>
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </button>
+  </div>
+</main>
+
+<nav class="tabbar" aria-label="主导航">
+  <div class="tabs">
+    <a class="tab" href="home.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-home-outline"></use></svg>房源
+    </a>
+    <a class="tab" href="create.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-palette-outline"></use></svg>创作
+    </a>
+    <a class="tab on" href="customer.html" aria-current="page">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-users-outline"></use></svg>客户
+    </a>
+    <a class="tab" href="me.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-user-outline"></use></svg>个人
+    </a>
+  </div>
+</nav>
+
+<script>
+(function(){
+  var doc = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rises = Array.prototype.slice.call(document.querySelectorAll('[data-rise]'));
+  var bumps = Array.prototype.slice.call(document.querySelectorAll('[data-bump]'));
+
+  if (!reduce && 'IntersectionObserver' in window) {
+    doc.classList.add('motion');
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) {
+          var el = entry.target;
+          el.style.transitionDelay = Math.min(rises.indexOf(el), 4) * 45 + 'ms';
+          el.classList.add('in');
+          window.setTimeout(function(){ el.style.transitionDelay = ''; }, 900);
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    rises.forEach(function(el){ io.observe(el); });
+  }
+
+  if (!reduce && bumps.length) {
+    var lastY = window.scrollY, frame = 0, line = window.innerHeight * 0.44;
+    function measure(){ line = window.innerHeight * 0.44; }
+    function onScroll(){
+      frame = 0;
+      var y = window.scrollY, down = y > lastY; lastY = y;
+      if (down) {
+        bumps.forEach(function(el){
+          if (el.dataset.hit) return;
+          var r = el.getBoundingClientRect();
+          if (r.top < line && r.top > line - 30) {
+            el.dataset.hit = '1';
+            el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+            window.setTimeout(function(){ el.classList.remove('hit'); delete el.dataset.hit; }, 650);
+          }
+        });
+      }
+    }
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('scroll', function(){ if (!frame) frame = window.requestAnimationFrame(onScroll); }, { passive: true });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.seg-tab'), function(seg){
+    seg.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.seg-tab'), function(s){
+        s.classList.remove('on');
+        s.setAttribute('aria-selected', 'false');
+      });
+      seg.classList.add('on');
+      seg.setAttribute('aria-selected', 'true');
+      var filter = seg.getAttribute('data-filter');
+      bumps.forEach(function(card){
+        card.hidden = filter !== 'all' && card.getAttribute('data-group') !== filter;
+      });
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(tab){
+    tab.addEventListener('click', function(e){
+      var href = tab.getAttribute('href');
+      if (!href) return;
+      if (tab.classList.contains('on')) {
+        e.preventDefault();
+        tab.classList.remove('pop'); void tab.offsetWidth; tab.classList.add('pop');
+        window.setTimeout(function(){ tab.classList.remove('pop'); }, 400);
+        return;
+      }
+      if (reduce) return;
+      e.preventDefault();
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){ t.classList.remove('on'); });
+      tab.classList.add('on');
+      doc.classList.add('leaving');
+      window.setTimeout(function(){ window.location.href = href; }, 180);
+    });
+  });
+})();
+</script>
+</body>
+</html>

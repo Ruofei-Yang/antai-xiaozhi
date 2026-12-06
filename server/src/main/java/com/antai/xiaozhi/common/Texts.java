@@ -23,10 +23,13 @@ public final class Texts {
 
     /** 必填字段：为空或超过 max 都抛业务异常。 */
     public static String require(String value, int max, String field) {
+        //这里就是判空，判空格的方法，虽然不理解为什么。。
         String text = trimToNull(value);
+        //判空
         if (text == null) {
             throw new BizException(ErrorCode.BAD_PARAM, field + "不能为空");
         }
+        //超出文本上限
         if (text.length() > max) {
             throw new BizException(ErrorCode.BAD_PARAM, field + "不能超过" + max + "个字符");
         }

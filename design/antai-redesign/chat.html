@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-state="action">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="dsh-design" content="miniprogram">
+<meta name="dsh-states" content="action:操作确认, query:查询结果, done:执行回执, empty:空对话, voice:语音已发送, copy:文案">
+<title>小智 · 安泰小智</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  html,body{background:var(--bg);}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(120% 54% at 100% 0%, rgba(193,18,31,.075), transparent 62%),
+      linear-gradient(180deg,#F9F3EB 0%,var(--bg) 300px);
+  }
+  .chat{min-height:100vh;padding:52px 0 164px;}
+
+  /* 顶部 */
+  .head{
+    display:flex;align-items:center;gap:8px;
+    height:44px;margin-top:0;padding:0 14px;
+  }
+  .iconbtn{
+    width:44px;height:44px;margin-left:-10px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ink-2);border-radius:12px;text-decoration:none;
+    transition:background .15s ease,transform .12s var(--ease);
+  }
+  .iconbtn:active{background:rgba(255,255,255,.7);transform:scale(.94);}
+  .iconbtn .ic{width:21px;height:21px;}
+  .who{display:flex;align-items:center;gap:9px;min-width:0;}
+  .who .ai-tile{width:30px;height:30px;border-radius:8px;font-size:13px;}
+  .who-txt{min-width:0;}
+  .who b{display:block;font-family:var(--serif);font-size:18px;line-height:1.2;letter-spacing:.01em;}
+  .who small{
+    display:flex;align-items:center;gap:5px;margin-top:2px;
+    font-size:11px;color:var(--muted);letter-spacing:.02em;
+  }
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--red);flex-shrink:0;}
+
+  /* 对话区 */
+  .thread{position:relative;padding:14px 14px 0;}
+  .thread::before{
+    content:"";position:absolute;left:28px;top:22px;bottom:22px;width:1px;
+    background:linear-gradient(180deg,transparent,var(--line-strong) 10%,var(--line-strong) 90%,transparent);
+    z-index:0;
+  }
+  .turn{position:relative;z-index:1;}
+  .ai-row{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;margin:0 0 17px;}
+  .ai-tile{
+    width:30px;height:30px;border-radius:8px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--red);color:#FFF7F3;
+    font-family:var(--serif);font-size:13px;font-weight:700;
+    box-shadow:0 2px 0 var(--red-deep);
+    position:relative;z-index:2;
+  }
+  .ai-body{min-width:0;padding-top:1px;}
+  .ai-name{display:flex;align-items:baseline;gap:7px;margin:0 0 5px;font-size:10px;color:var(--faint);letter-spacing:.02em;}
+  .ai-name b{font-size:11px;color:var(--ink-2);font-weight:600;letter-spacing:.04em;}
+  .ai-text{margin:0 0 10px;font-size:14px;line-height:1.75;color:var(--ink-2);}
+  .ai-text b{color:var(--ink);font-weight:600;}
+  .ai-text .hl{color:var(--red-deep);font-weight:600;}
+  .me-row{display:flex;justify-content:flex-end;margin:0 0 17px;}
+  .bubble{
+    max-width:79%;padding:10px 13px;
+    background:var(--ink);color:#FFF8F1;
+    border-radius:14px 14px 4px 14px;
+    font-size:13px;line-height:1.65;
+    box-shadow:0 5px 12px -10px rgba(33,25,21,.7);
+  }
+  .me-time{font-size:9.5px;color:var(--faint);text-align:right;margin:-11px 2px 15px;}
+
+  /* 房源小卡 */
+  .house{
+    display:block;padding:11px 12px 10px;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    box-shadow:var(--shadow-card);
+    text-decoration:none;color:inherit;
+    transition:transform .13s var(--ease),box-shadow .2s ease;
+  }
+  .house:active{transform:translateY(1px) scale(.995);box-shadow:0 1px 2px rgba(74,32,22,.08);}
+  .house + .house{margin-top:8px;}
+  .h-top{display:flex;align-items:center;gap:7px;min-width:0;}
+  .h-top b{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tag{
+    flex-shrink:0;padding:2px 5px;border-radius:4px;
+    font-size:10px;font-weight:600;line-height:1.5;letter-spacing:.02em;
+  }
+  .tag.budget{background:#EAF3EC;color:#2C5A3B;}
+  .tag.over{background:var(--red-soft);color:var(--red-deep);}
+  .tag.public{background:#EAF3EC;color:#2C5A3B;}
+  .tag.private{background:#F1ECE5;color:var(--muted);}
+  .h-meta{margin-top:4px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .h-bottom{display:flex;align-items:baseline;justify-content:space-between;margin-top:5px;}
+  .h-price{display:flex;align-items:baseline;gap:2px;font-family:var(--serif);font-size:22px;font-weight:700;line-height:1.2;color:var(--red-deep);font-variant-numeric:tabular-nums;}
+  .h-price i{font-family:var(--sans);font-style:normal;font-size:11px;font-weight:500;color:var(--muted);transform:translateY(-1px);}
+  .h-side{font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums;}
+  .h-side b{color:var(--ink-2);font-weight:600;}
+
+  .followups{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 5px 40px;}
+  .fchip{
+    display:inline-flex;align-items:center;min-height:44px;padding:0 12px;
+    border:1px solid var(--line-strong);border-radius:8px;
+    background:rgba(255,255,255,.56);color:var(--ink-2);
+    font-size:11px;text-decoration:none;
+  }
+  .fchip:active{background:var(--surface);}
+
+  /* 操作确认卡 */
+  .action{
+    position:relative;margin:0 0 6px;overflow:hidden;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow-card);
+  }
+  .action::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red);}
+  .a-in{padding:15px 14px 14px 17px;}
+  .a-title{font-family:var(--serif);font-size:20px;font-weight:700;line-height:1.3;margin:0;}
+  .a-target{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2);}
+  .a-actions{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-top:14px;}
+  .a-btn{
+    display:flex;align-items:center;justify-content:center;
+    height:44px;border-radius:10px;text-decoration:none;
+    font-size:13px;font-weight:600;letter-spacing:.01em;
+    transition:transform .12s var(--ease),box-shadow .12s ease;
+  }
+  .a-btn.ghost{border:1px solid var(--line-strong);color:var(--ink-2);background:var(--surface);}
+  .a-btn.primary{background:var(--red);color:#FFF7F3;box-shadow:0 3px 0 var(--red-deep);}
+  .a-btn:active{transform:translateY(2px);}
+  .a-btn.primary:active{box-shadow:0 1px 0 var(--red-deep);}
+
+  /* 回执 */
+  .receipt{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:12px 13px;background:var(--surface);
+    border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow-card);
+  }
+  .rcheck{width:28px;height:28px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#EAF3EC;color:#2C5A3B;}
+  .rcheck .ic{width:16px;height:16px;stroke-width:2.4;}
+  .r-main{flex:1;min-width:0;}
+  .r-main b{display:block;font-size:13px;font-weight:600;line-height:1.4;}
+  .r-main span{display:block;margin-top:2px;font-size:10px;color:var(--muted);}
+  .r-links{display:flex;gap:13px;margin-top:3px;}
+  .r-links a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:11px;color:var(--red-deep);font-weight:600;text-decoration:none;}
+  .r-time{margin:7px 0 0 40px;font-size:9.5px;color:var(--faint);}
+
+  /* 语音 */
+  .voice-bubble{
+    display:flex;align-items:center;gap:9px;
+    max-width:82%;padding:9px 12px;
+    background:var(--ink);color:#FFF8F1;
+    border-radius:14px 14px 4px 14px;
+    box-shadow:0 5px 12px -10px rgba(33,25,21,.7);
+  }
+  .play{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(255,247,243,.16);color:#FFF8F1;}
+  .play svg{width:0;height:0;border-left:7px solid #FFF8F1;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:2px;}
+  .wave{display:flex;align-items:center;gap:2.5px;height:22px;flex:1;}
+  .wave i{display:block;width:2.5px;border-radius:2px;background:rgba(255,247,243,.72);}
+  .wave i:nth-child(1){height:8px}.wave i:nth-child(2){height:15px}.wave i:nth-child(3){height:20px}.wave i:nth-child(4){height:12px}.wave i:nth-child(5){height:18px}.wave i:nth-child(6){height:9px}.wave i:nth-child(7){height:14px}.wave i:nth-child(8){height:6px}
+  .vtime{font-size:10px;font-variant-numeric:tabular-nums;opacity:.8;flex-shrink:0;}
+  .vmemo{max-width:79%;margin:6px 0 0 auto;padding-right:2px;text-align:right;}
+  .vmemo span{display:inline-block;padding:2px 6px;border-radius:4px;background:var(--red-soft);color:var(--red-deep);font-size:10px;font-weight:600;letter-spacing:.04em;}
+  .vmemo p{margin:4px 0 0;font-size:11px;line-height:1.6;color:var(--muted);}
+
+  /* 空态 */
+  .welcome{display:none;padding:16px 14px 0;}
+  .w-eyebrow{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:var(--red);letter-spacing:.12em;}
+  .w-eyebrow::before{content:"";width:16px;height:2px;background:var(--red);}
+  .welcome h1{font-family:var(--serif);font-size:34px;line-height:1.25;letter-spacing:.01em;margin:11px 0 7px;}
+  .welcome .lead{margin:0;font-size:13px;line-height:1.8;color:var(--muted);}
+  .welcome .lead b{color:var(--ink-2);font-weight:600;}
+  .prompts{margin-top:20px;}
+  .prompt{
+    display:flex;align-items:center;gap:10px;
+    min-height:58px;padding:9px 11px;margin-top:7px;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset;
+    text-decoration:none;color:inherit;
+    transition:transform .12s var(--ease),box-shadow .2s ease;
+  }
+  .prompt:active{transform:translateY(1px);}
+  .p-ico{width:30px;height:30px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--red-soft);color:var(--red-deep);}
+  .p-ico .ic{width:16px;height:16px;}
+  .p-txt{flex:1;min-width:0;}
+  .p-txt b{display:block;font-size:13px;font-weight:600;line-height:1.45;}
+  .p-txt span{display:block;margin-top:1px;font-size:10px;color:var(--muted);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .prompt>.ic{width:14px;height:14px;color:var(--faint);flex-shrink:0;}
+  .w-foot{display:flex;align-items:flex-start;gap:7px;margin:18px 0 0;padding-left:2px;font-size:11px;line-height:1.65;color:var(--faint);}
+  .w-foot::before{content:"";width:2px;height:16px;margin-top:1px;border-radius:2px;background:var(--red);flex-shrink:0;}
+  .w-foot b{color:var(--ink-2);font-weight:600;}
+
+  /* 文案状态 */
+  .copy-card{
+    padding:13px 14px;background:var(--surface);
+    border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow-card);
+  }
+  .copy-card .cc-label{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .copy-card .cc-label span{font-size:10px;color:var(--faint);letter-spacing:.06em;}
+  .copy-card .cc-label a{display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;font-size:11px;color:var(--red-deep);font-weight:600;text-decoration:none;}
+  .copy-card p{margin:8px 0 0;font-size:13px;line-height:1.85;color:var(--ink-2);}
+  .copy-actions{display:flex;gap:7px;margin-top:10px;}
+  .copy-actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:7px;border:1px solid var(--line-strong);font-size:11px;text-decoration:none;color:var(--ink-2);}
+
+  /* 底部输入 */
+  .composer{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    padding:16px 14px 0;
+    background:linear-gradient(180deg,rgba(247,241,233,0) 0%,rgba(247,241,233,.96) 30%,var(--bg) 55%);
+  }
+  .compose{
+    display:flex;align-items:center;gap:6px;
+    height:50px;padding:0 6px 0 13px;
+    background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;
+    box-shadow:0 2px 0 #EDE0D2,0 12px 24px -18px rgba(74,32,22,.55);
+  }
+  .compose input{
+    flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;
+    font-family:var(--sans);font-size:13px;color:var(--ink);
+  }
+  .compose input::placeholder{color:var(--faint);}
+  .compose button{
+    width:44px;height:44px;border-radius:11px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .12s var(--ease),background .15s ease;
+  }
+  .compose button:active{transform:scale(.94);}
+  .mic-btn{color:var(--red);background:var(--red-soft);}
+  .mic-btn .ic{width:19px;height:19px;stroke-width:1.9;}
+  .send-btn{background:var(--red);color:#FFF7F3;box-shadow:0 2px 0 var(--red-deep);}
+  .send-btn .ic{width:19px;height:19px;stroke-width:2.2;}
+  .send-btn:disabled{background:var(--line);color:var(--faint);box-shadow:none;cursor:default;}
+  .safe{height:34px;}
+
+  /* 状态切换 */
+  .turn{display:none;}
+  html[data-state="action"] .turn.turn-action,
+  html[data-state="query"] .turn.query,
+  html[data-state="done"] .turn.done,
+  html[data-state="voice"] .turn.voice,
+  html[data-state="copy"] .turn.copy{display:block;}
+  html[data-state="action"] .thread::before{display:none;}
+  html[data-state="empty"] .thread{display:none;}
+  html[data-state="empty"] .welcome{display:block;}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<main class="chat">
+
+  <header class="head">
+    <a class="iconbtn" href="home.html" aria-label="返回">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-arrow-left-outline"></use></svg>
+    </a>
+    <div class="who">
+      <span class="ai-tile">智</span>
+      <div class="who-txt">
+        <b>小智</b>
+        <small><i class="dot"></i>在 · 门店助手</small>
+      </div>
+    </div>
+  </header>
+
+  <section class="welcome" aria-label="开始对话">
+    <div class="w-eyebrow">今天 · 从一句话开始</div>
+    <h1>我在。</h1>
+    <p class="lead">房源、文案、带看，<b>说人话就行</b>。<br>不用找菜单，也不用记命令。</p>
+    <div class="prompts">
+      <a class="prompt" href="chat.html?state=query">
+        <span class="p-ico"><svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-search-outline"></use></svg></span>
+        <span class="p-txt"><b>帮我找两套</b><span>红桥 100 万上下，先看两套</span></span>
+        <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+      </a>
+      <a class="prompt" href="chat.html?state=action">
+        <span class="p-ico"><svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-message-outline"></use></svg></span>
+        <span class="p-txt"><b>改一下房源状态</b><span>把君隆广场 1101 改成公盘</span></span>
+        <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+      </a>
+      <a class="prompt" href="chat.html?state=copy">
+        <span class="p-ico"><svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-palette-outline"></use></svg></span>
+        <span class="p-txt"><b>写一条朋友圈</b><span>给仁爱花园 903 写一段</span></span>
+        <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+      </a>
+    </div>
+    <p class="w-foot"><span><b>重要操作，我会先问你。</b>发出去的文案、改掉的状态，都先让你过目。</span></p>
+  </section>
+
+  <div class="thread">
+
+    <!-- 查询 -->
+    <div class="turn query" aria-label="查询结果">
+      <div class="me-row"><div class="bubble">红桥 100 万上下，先帮我挑两套</div></div>
+      <div class="ai-row">
+        <span class="ai-tile">智</span>
+        <div class="ai-body">
+          <p class="ai-name"><b>小智</b><span>刚刚</span></p>
+          <p class="ai-text">筛完了：<b>1 套严格在预算内</b>，另 1 套超 18 万，但面积大一些，都在红桥。</p>
+          <a class="house" href="home.html">
+            <div class="h-top"><b>君隆广场 11号楼 1101</b><span class="tag budget">预算内</span></div>
+            <div class="h-meta">1室1厅 · 43㎡ · 9/32层 · 南向</div>
+            <div class="h-bottom">
+              <span class="h-price">96<i>万</i></span>
+              <span class="h-side">带看 <b>0</b> 次</span>
+            </div>
+          </a>
+          <a class="house" href="home.html">
+            <div class="h-top"><b>仁爱花园 55号 903</b><span class="tag over">超 18 万</span></div>
+            <div class="h-meta">1室1厅 · 46.5㎡ · 9/10层 · 南北</div>
+            <div class="h-bottom">
+              <span class="h-price">118<i>万</i></span>
+              <span class="h-side">带看 <b>3</b> 次</span>
+            </div>
+          </a>
+          <div class="followups">
+            <a class="fchip" href="chat.html?state=query">只要预算内</a>
+            <a class="fchip" href="chat.html?state=query">看带看记录</a>
+            <a class="fchip" href="chat.html?state=query">约一套</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 操作确认 -->
+    <div class="turn turn-action" aria-label="操作确认">
+      <div class="me-row"><div class="bubble">把君隆广场 1101 改成公盘</div></div>
+      <section class="action">
+        <div class="a-in">
+          <h2 class="a-title">改成公盘</h2>
+          <p class="a-target">君隆广场 11 号楼 1101</p>
+          <div class="a-actions">
+            <button class="a-btn ghost" type="button">先不改</button>
+            <a class="a-btn primary" href="chat.html?state=done">确认修改</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 回执 -->
+    <div class="turn done" aria-label="执行回执">
+      <div class="me-row"><div class="bubble">确认，改吧</div></div>
+      <div class="ai-row">
+        <span class="ai-tile">智</span>
+        <div class="ai-body">
+          <p class="ai-name"><b>小智</b><span>刚刚</span></p>
+          <p class="ai-text">改好了。现在这套是公盘，门店同事都能看到。</p>
+          <div class="receipt">
+            <span class="rcheck"><svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"></use></svg></span>
+            <div class="r-main">
+              <b>已改为公盘</b>
+              <span>君隆广场 11号楼 1101 · 刚刚</span>
+              <div class="r-links">
+                <a href="home.html">查看房源</a>
+                <a href="chat.html?state=action">撤销</a>
+              </div>
+            </div>
+          </div>
+          <p class="ai-text" style="margin-top:10px;">下次要带客户看这套，跟我说一声，我帮你约。</p>
+          <div class="followups" style="margin-left:40px;">
+            <a class="fchip" href="chat.html?state=done">记一条带看</a>
+            <a class="fchip" href="home.html">通知客户</a>
+            <a class="fchip" href="chat.html?state=action">看操作记录</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 语音已发送 -->
+    <div class="turn voice" aria-label="语音已发送">
+      <div class="me-row">
+        <div class="voice-bubble">
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 10 10"></svg></span>
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="vtime">0:03</span>
+        </div>
+      </div>
+      <div class="vmemo">
+        <span>已转成文字</span>
+        <p>红桥 100 万上下，先看两套</p>
+      </div>
+      <div class="ai-row" style="margin-top:12px;">
+        <span class="ai-tile">智</span>
+        <div class="ai-body">
+          <p class="ai-name"><b>小智</b><span>刚刚</span></p>
+          <p class="ai-text">听到了，按 <b>100 万上下</b> 筛了 2 套。先看这套：</p>
+          <a class="house" href="home.html">
+            <div class="h-top"><b>君隆广场 11号楼 1101</b><span class="tag budget">预算内</span></div>
+            <div class="h-meta">1室1厅 · 43㎡ · 9/32层 · 南向</div>
+            <div class="h-bottom">
+              <span class="h-price">96<i>万</i></span>
+              <span class="h-side">带看 <b>0</b> 次</span>
+            </div>
+          </a>
+          <p class="ai-text" style="margin-top:9px;font-size:12px;color:var(--muted);">语音我直接发了，没让你再确认一遍。</p>
+          <div class="followups" style="margin-left:40px;">
+            <a class="fchip" href="chat.html?state=query">只要预算内</a>
+            <a class="fchip" href="chat.html?state=query">看带看记录</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 文案 -->
+    <div class="turn copy" aria-label="写文案">
+      <div class="me-row"><div class="bubble">给仁爱花园 903 写条朋友圈</div></div>
+      <div class="ai-row">
+        <span class="ai-tile">智</span>
+        <div class="ai-body">
+          <p class="ai-name"><b>小智</b><span>刚刚</span></p>
+          <p class="ai-text">按你平时那种<b>亲切</b>的口吻写了一版，可以直接发：</p>
+          <div class="copy-card">
+            <div class="cc-label"><span>朋友圈 · 亲切</span><a href="chat.html?state=copy">换一版</a></div>
+            <p>诚心卖！仁爱花园 55号 2单元 903，46.5㎡ 一室一厅。<br>满五唯一，税费省心；9/10 层，南北通透，采光很好。<br>118 万，钥匙在我这，随时约看。</p>
+            <div class="copy-actions">
+              <a href="chat.html?state=copy">复制</a>
+              <a href="chat.html?state=copy">再短一点</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div class="composer">
+  <div class="compose">
+    <input type="text" placeholder="问房源、改状态、写文案" aria-label="给小智发消息">
+    <button class="mic-btn" type="button" aria-label="语音输入">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-microphone-outline"></use></svg>
+    </button>
+    <button class="send-btn" type="button" aria-label="发送" disabled>
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-arrow-up-outline"></use></svg>
+    </button>
+  </div>
+  <div class="safe"></div>
+</div>
+</body>
+</html>

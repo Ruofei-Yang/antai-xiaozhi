@@ -87,10 +87,14 @@ public class IntakeService {
         }
 
         Extraction ex = extractor.extract(safeText);
+        //上面extract方法一路执行，给返回了一个 ai结果相关的Extraction，不过还差一些ai之外的参数，再一并返回给前端
         IntakeResult result = toResult(safeReqId, ex, safeUrl);
+
+        //？？？transform什么东西，从一开始传进来我就不知道它在干什么
         if (transform != null) {
             result = transform.apply(result);
         }
+        //复杂死了。。
         return persist(result, safeText, safeType == null ? "text" : safeType);
     }
 

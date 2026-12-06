@@ -77,6 +77,7 @@ public class ListingService {
 
     /** 首页统计：三次 count/聚合查询，都是小表索引扫描。 */
     public StatsVO stats() {
+        // 团队共享口径：没有按 member 过滤，统计的是整店的房源/公盘/带看
         long total = repository.count(new ListingQuery("", "", 1, 1));
         long publicCount = repository.count(new ListingQuery("", "公盘", 1, 1));
         return new StatsVO(total, publicCount, repository.totalVisits());
@@ -116,6 +117,7 @@ public class ListingService {
         String reqId = Texts.optional(req.reqId(), 64, "请求 id");
         String taskId = Texts.require(req.taskId(), 64, "解析任务 id");
 
+        // 幂等键必须带 memberId：不同经纪人可能碰巧用同一个 reqId
         String cacheKey = memberId + "|" + reqId;
         if (reqId != null) {
             ListingCreateResult done = reqIndex.get(cacheKey);
@@ -131,12 +133,14 @@ public class ListingService {
         ListingDraft d = normalizeDraft(req.draft());
         List<String> tags = normalizeTags(req.tags());
 
+        // 第一层查重：门店 CRM 编号（线下台账编号）不能重复
         Optional<ListingVO> byCrm = d.crmNo() == null
                 ? Optional.empty() : repository.findByCrmNo(d.crmNo());
         if (byCrm.isPresent()) {
             throw new DuplicateListingException("房源编号已存在", byCrm.get().id(), d.crmNo());
         }
 
+        // 第二层查重：小区+楼栋+单元+房号；缺房号时返回 null，跳过这一层
         String key = ListingKey.of(d.communityName(), d.building(), d.unit(), d.roomNo());
         if (key != null) {
             Optional<ListingVO> byKey = repository.findByDedupeKey(key);
@@ -145,7 +149,9 @@ public class ListingService {
             }
         }
 
+        // 单价不信任前端：统一由售价（万元）和面积现算，避免展示价和单价对不上
         Integer unitPrice = calcUnitPrice(d.salePrice(), d.area());
+        // 新录入的房源强制从“待确认”开始，不能由客户端直接指定成“公盘”
         ListingVO vo = new ListingVO(
                 null, d.crmNo(), d.dealType(), d.propertyType(), "待确认",
                 d.district(), d.areaName(), d.communityName(),
@@ -265,12 +271,14 @@ public class ListingService {
         if (raw == null || raw.isEmpty()) {
             return new ArrayList<>();
         }
+        // LinkedHashSet 既去重又保留录入顺序，前端标签顺序不会乱
         LinkedHashSet<String> unique = new LinkedHashSet<>();
         for (String tag : raw) {
             String safe = Texts.optional(tag, 12, "标签");
             if (safe != null) {
                 unique.add(safe);
             }
+            // 一只房源最多 10 个标签，防止列表/海报被标签撑爆
             if (unique.size() >= 10) {
                 break;
             }

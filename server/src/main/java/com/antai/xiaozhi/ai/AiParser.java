@@ -78,11 +78,18 @@ public class AiParser {
         if (text == null || text.isBlank()) {
             throw new BizException(ErrorCode.BAD_PARAM, "没有可解析的文字");
         }
+
+        //这一步才是给ai发送已经保证合规的文本，调用chat给他分析
+        //文本还是传进来的文本，在这期间，它从text变为safetext变为text又变为input,因为方法层层调用。。
+
         String input = text.length() > MAX_INPUT_CHARS ? text.substring(0, MAX_INPUT_CHARS) : text;
+
+        //chat方法里写了一堆调用失败的检验，别看了哈
         DeepSeekClient.Completion c = client.chat(SYSTEM_PROMPT, input);
         log.info("deepseek extract done: tokens={}+{}, {}ms",
                 c.promptTokens(), c.completionTokens(), c.latencyMs());
 
+        //parseJson也是方法，不过终于到了最后一步，准备给前端返回请求结果的信息了，回到service类看extract方法下一步
         return parseJson(c.content());
     }
 

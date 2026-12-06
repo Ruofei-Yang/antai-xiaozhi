@@ -6,44 +6,46 @@
     "pages/create/index",
     "pages/customer/index",
     "pages/me/index",
-    "pages/login/index"
+    "pages/login/index",
+    "pages/chat/chat"
   ],
   "window": {
     "navigationBarTitleText": "安泰小智",
     "navigationBarBackgroundColor": "#FFFFFF",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#F3F6FB",
+    "backgroundColor": "#F7F1E9",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#66758D",
-    "selectedColor": "#2563EB",
-    "backgroundColor": "#FFFFFF",
+    "custom": true,
+    "color": "#746454",
+    "selectedColor": "#C1121F",
+    "backgroundColor": "#FFFDFB",
     "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",
         "text": "房源",
-        "iconPath": "assets/tab/home.png",
-        "selectedIconPath": "assets/tab/home-on.png"
+        "iconPath": "assets/tab/at-home.png",
+        "selectedIconPath": "assets/tab/at-home-on.png"
       },
       {
         "pagePath": "pages/create/index",
         "text": "创作",
-        "iconPath": "assets/tab/palette.png",
-        "selectedIconPath": "assets/tab/palette-on.png"
+        "iconPath": "assets/tab/at-create.png",
+        "selectedIconPath": "assets/tab/at-create-on.png"
       },
       {
         "pagePath": "pages/customer/index",
         "text": "客户",
-        "iconPath": "assets/tab/contact.png",
-        "selectedIconPath": "assets/tab/contact-on.png"
+        "iconPath": "assets/tab/at-customer.png",
+        "selectedIconPath": "assets/tab/at-customer-on.png"
       },
       {
         "pagePath": "pages/me/index",
         "text": "个人",
-        "iconPath": "assets/tab/tie.png",
-        "selectedIconPath": "assets/tab/tie-on.png"
+        "iconPath": "assets/tab/at-me.png",
+        "selectedIconPath": "assets/tab/at-me-on.png"
       }
     ]
   },

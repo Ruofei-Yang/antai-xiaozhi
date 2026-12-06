@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-state="default">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="dsh-design" content="miniprogram">
+<meta name="dsh-states" content="default:首页, recording:录音中">
+<title>安泰小智 · 房源池</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .screen{padding:44px 14px 180px;min-height:812px;}
+
+  /* ---------- 顶部 ---------- */
+  .topbar{height:44px;display:flex;align-items:center;}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0;}
+  .brand-tile{
+    width:27px;height:27px;border-radius:7px;flex-shrink:0;
+    background:var(--red);color:#FFF7F3;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:15px;font-weight:700;line-height:1;
+    box-shadow:0 2px 0 var(--red-deep),0 5px 10px -6px rgba(138,11,22,.55);
+  }
+  .brand-name{font-size:13px;font-weight:700;letter-spacing:.07em;white-space:nowrap;}
+  .store{
+    font-size:12px;color:var(--muted);white-space:nowrap;
+    padding-left:9px;border-left:1px solid var(--line-strong);
+    overflow:hidden;text-overflow:ellipsis;
+  }
+
+  /* ---------- 标题 ---------- */
+  .title-row{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .title-row h1{
+    margin:0;font-family:var(--serif);
+    font-size:30px;font-weight:700;line-height:1.15;letter-spacing:.02em;
+  }
+  .add-btn{
+    display:flex;align-items:center;gap:5px;height:44px;padding:0 16px;flex-shrink:0;
+    background:var(--red);color:#FFF7F3;border-radius:11px;text-decoration:none;
+    font-size:13px;font-weight:600;letter-spacing:.02em;
+    box-shadow:0 3px 0 var(--red-deep),0 10px 18px -12px rgba(138,11,22,.6);
+    transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .add-btn .ic{width:15px;height:15px;stroke-width:2.4;}
+  .add-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--red-deep);}
+
+  /* ---------- 门店脉搏 ---------- */
+  .pulse{
+    margin-top:28px;display:flex;align-items:center;gap:10px;
+    padding:14px 14px 13px;
+    background:linear-gradient(180deg,#FFFFFF 0%,#FFFAF6 100%);
+    border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow-card);
+  }
+  .pulse-metrics{display:flex;flex:1;min-width:0;}
+  .pm{padding:0 13px;flex:1;min-width:0;}
+  .pm:first-child{padding-left:0;}
+  .pm + .pm{border-left:1px solid var(--line);}
+  .pm b{
+    display:block;font-size:24px;font-weight:700;line-height:1.25;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;
+  }
+  .pm span{display:block;margin-top:5px;font-size:12px;color:var(--muted);white-space:nowrap;}
+  .pm.warn b{color:var(--red);}
+  .spark{
+    width:92px;flex-shrink:0;border-left:1px solid var(--line);
+    padding-left:12px;display:flex;flex-direction:column;gap:4px;
+  }
+  .spark-label{font-size:12px;line-height:1.5;color:var(--muted);white-space:nowrap;}
+  .spark-label b{color:var(--red);font-weight:700;font-variant-numeric:tabular-nums;margin-left:4px;}
+  .spark svg{width:76px;height:30px;display:block;overflow:visible;}
+
+  /* ---------- 搜索 ---------- */
+  .searchbar{
+    margin-top:12px;display:flex;align-items:stretch;
+    background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;
+    box-shadow:0 1px 2px rgba(74,32,22,.04),0 1px 0 rgba(255,255,255,.9) inset;
+    overflow:hidden;
+  }
+  .search-hit{
+    flex:1;min-width:0;height:48px;display:flex;align-items:center;gap:9px;
+    padding:0 12px;text-align:left;color:var(--faint);
+  }
+  .search-hit .ic{width:18px;height:18px;flex-shrink:0;color:var(--faint);}
+  .search-hit span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  /* ---------- 状态段 ---------- */
+  .seg-tabs{display:flex;margin-top:14px;border-bottom:1px solid var(--line);}
+  .seg-tab{
+    position:relative;display:flex;align-items:flex-end;justify-content:center;
+    height:44px;min-width:44px;padding:0 2px 10px;margin-right:20px;
+    font-size:13px;color:var(--muted);white-space:nowrap;
+  }
+  .seg-tab b{font-weight:600;margin-left:3px;font-variant-numeric:tabular-nums;color:var(--faint);}
+  .seg-tab.on{color:var(--red);font-weight:700;}
+  .seg-tab.on b{color:var(--red);}
+  .seg-tab.on::after{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;
+    background:var(--red);border-radius:3px 3px 0 0;
+    box-shadow:0 2px 8px -2px rgba(193,18,31,.45);
+  }
+
+  /* ---------- 待核对 ---------- */
+  .alert{
+    margin-top:10px;width:100%;min-height:46px;
+    display:flex;align-items:center;gap:9px;
+    padding:10px 12px;text-align:left;
+    background:var(--red-soft);border:1px solid #F2CCC6;border-radius:11px;
+  }
+  .alert i{width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0;box-shadow:0 0 0 3px rgba(193,18,31,.12);}
+  .alert span{flex:1;min-width:0;font-size:12px;font-weight:600;color:#7A1219;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .alert .ic{width:14px;height:14px;color:var(--red);flex-shrink:0;}
+
+  /* ---------- 房源卡片 ---------- */
+  .list{margin-top:12px;display:flex;flex-direction:column;gap:10px;}
+
+  .card{
+    position:relative;display:block;width:100%;text-align:left;
+    border:1px solid var(--line);border-bottom-color:var(--line-strong);border-radius:14px;
+    background:linear-gradient(180deg,#FFFFFF 0%,#FFFBF7 100%);
+    box-shadow:var(--shadow-card);
+    transition:box-shadow .28s ease,transform .5s cubic-bezier(.2,.9,.3,1.08),opacity .4s ease;
+    will-change:transform;
+  }
+  .card::before{
+    content:"";position:absolute;left:0;top:17px;bottom:17px;width:3px;
+    border-radius:0 3px 3px 0;background:var(--rail);
+  }
+  .card.pending{background:linear-gradient(180deg,#FFF6F3 0%,#FFFCFA 100%);border-color:#F0D2CB;}
+  .card.pending::before{background:var(--red);box-shadow:0 0 0 3px rgba(193,18,31,.08);}
+  .card.pool::before{background:var(--rail-pool);}
+
+  .card-in{display:flex;align-items:center;gap:12px;padding:14px 14px 13px 17px;will-change:transform;}
+  .c-main{flex:1;min-width:0;}
+  .c-name{
+    display:block;font-size:16px;font-weight:600;line-height:1.35;letter-spacing:.01em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .c-meta{
+    display:flex;align-items:baseline;gap:8px;margin-top:6px;
+    font-size:12px;color:var(--muted);white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .c-meta i{font-style:normal;color:var(--line-strong);}
+  .c-side{flex-shrink:0;text-align:right;padding-left:2px;}
+  .c-price{
+    display:flex;align-items:baseline;justify-content:flex-end;gap:2px;
+    font-family:var(--serif);
+    font-size:24px;font-weight:700;line-height:1.3;letter-spacing:.01em;
+    color:var(--red-deep);font-variant-numeric:tabular-nums;
+  }
+  .c-price em{font-family:var(--sans);font-style:normal;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0;transform:translateY(-1px);}
+  .c-visits{margin-top:5px;font-size:12px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .c-visits b{color:var(--ink-2);font-weight:600;}
+
+  .card:hover{box-shadow:var(--shadow-card),0 18px 30px -20px rgba(74,32,22,.45);}
+  .card:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 6px rgba(74,32,22,.12);transition-duration:.08s;}
+  .list.scrolling .card{box-shadow:var(--shadow-card),0 16px 30px -22px rgba(74,32,22,.5);}
+
+  /* ---------- 小智 ---------- */
+  .ask{
+    position:fixed;left:14px;right:14px;bottom:92px;z-index:30;
+    height:52px;display:flex;align-items:center;gap:6px;
+    padding:0 6px 0 9px;text-align:left;
+    background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;
+    box-shadow:0 3px 0 #EDE0D2,0 14px 26px -18px rgba(74,32,22,.55);
+  }
+  .ask-open{
+    display:flex;align-items:center;gap:10px;flex:1;min-width:0;height:100%;
+    text-decoration:none;color:inherit;
+  }
+  .ask-open:active{transform:translateY(2px);}
+  .ask-mic{
+    width:44px;height:44px;border-radius:10px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--red);background:var(--red-soft);text-decoration:none;
+    transition:transform .12s var(--ease),background .15s ease;
+  }
+  .ask-mic:active{transform:scale(.92);background:#F7DAD6;}
+  .ai-tile{
+    width:32px;height:32px;border-radius:9px;flex-shrink:0;
+    background:var(--red);color:#FFF7F3;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:14px;font-weight:700;
+    box-shadow:0 2px 0 var(--red-deep);
+  }
+  .ask-copy{flex:1;min-width:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ask-copy b{color:var(--ink);font-weight:600;}
+  .ask-mic .ic{width:19px;height:19px;stroke-width:1.9;}
+
+  /* ---------- 语音录入 ---------- */
+  .rec-veil,.rec-sheet{display:none;}
+  html[data-state="recording"] body{overflow:hidden;}
+  html[data-state="recording"] .rec-veil{
+    display:block;position:fixed;inset:0;z-index:70;
+    background:rgba(33,25,21,.35);backdrop-filter:blur(2px);
+  }
+  html[data-state="recording"] .rec-sheet{
+    display:block;position:fixed;left:0;right:0;bottom:0;z-index:71;
+    padding:10px 20px 0;border-radius:22px 22px 0 0;
+    background:var(--bg);box-shadow:0 -24px 50px -28px rgba(33,25,21,.55);
+  }
+  html[data-state="recording"] .ask,
+  html[data-state="recording"] .tabbar{display:none;}
+  .rec-handle{width:34px;height:3px;border-radius:3px;background:var(--line-strong);margin:0 auto 11px;}
+  .rec-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .rec-live{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--red);letter-spacing:.1em;}
+  .rec-live i{width:6px;height:6px;border-radius:50%;background:var(--red);animation:recPulse 1.1s ease-in-out infinite;}
+  @keyframes recPulse{0%,100%{opacity:.35;transform:scale(.8);}50%{opacity:1;transform:scale(1);}}
+  .rec-cancel{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:12px;color:var(--muted);text-decoration:none;padding:0 4px;}
+  .rec-time{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.2;letter-spacing:.02em;margin-top:1px;font-variant-numeric:tabular-nums;}
+  .rec-time span{font-family:var(--sans);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;margin-left:5px;}
+  .rec-wave{display:flex;align-items:center;gap:4px;height:34px;margin:7px 0 10px;}
+  .rec-wave i{display:block;width:4px;border-radius:3px;background:var(--red);opacity:.82;animation:recWave 1s ease-in-out infinite;}
+  .rec-wave i:nth-child(1){height:10px;animation-delay:-.8s}.rec-wave i:nth-child(2){height:20px;animation-delay:-.6s}.rec-wave i:nth-child(3){height:28px;animation-delay:-.4s}.rec-wave i:nth-child(4){height:16px;animation-delay:-.7s}.rec-wave i:nth-child(5){height:32px;animation-delay:-.2s}.rec-wave i:nth-child(6){height:22px;animation-delay:-.5s}.rec-wave i:nth-child(7){height:12px;animation-delay:-.3s}.rec-wave i:nth-child(8){height:26px;animation-delay:-.9s}.rec-wave i:nth-child(9){height:18px;animation-delay:-.1s}
+  @keyframes recWave{0%,100%{transform:scaleY(.45);}50%{transform:scaleY(1);}}
+  .rec-listen{font-size:12px;color:var(--muted);line-height:1.6;}
+  .rec-listen b{color:var(--ink-2);font-weight:600;}
+  .rec-transcript{
+    margin-top:8px;padding:9px 11px;background:var(--surface);
+    border:1px solid var(--line);border-radius:9px;
+    font-family:var(--serif);font-size:16px;line-height:1.55;color:var(--ink);
+    min-height:54px;
+  }
+  .rec-transcript::after{content:"";display:inline-block;width:2px;height:15px;margin-left:3px;background:var(--red);transform:translateY(2px);animation:recCaret 1s step-end infinite;}
+  @keyframes recCaret{50%{opacity:0;}}
+  .rec-done{
+    display:flex;align-items:center;justify-content:center;height:52px;margin-top:12px;
+    border-radius:12px;background:var(--red);color:#FFF7F3;
+    font-size:13px;font-weight:600;text-decoration:none;
+    box-shadow:0 3px 0 var(--red-deep),0 10px 20px -14px rgba(138,11,22,.65);
+  }
+  .rec-done:active{transform:translateY(2px);box-shadow:0 1px 0 var(--red-deep);}
+  .rec-hint{text-align:center;font-size:11px;color:var(--faint);margin:12px 0 0;}
+  .rec-safe{height:34px;}
+
+  /* ---------- 底栏 ---------- */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--surface);border-top:1px solid var(--line);
+    padding-bottom:34px;
+    box-shadow:0 -10px 24px -20px rgba(74,32,22,.4);
+  }
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);height:52px;}
+  .tab{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:var(--faint);font-size:12px;text-decoration:none;
+  }
+  .tab .ic{width:21px;height:21px;stroke-width:1.7;}
+  .tab.on{color:var(--red);font-weight:600;}
+  .tab.on .ic{stroke-width:2;}
+  .tab.pop .ic{animation:tabPop .34s var(--ease);}
+  .tab.on::before{
+    content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:24px;height:2px;background:var(--red);border-radius:0 0 3px 3px;
+  }
+  :focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:6px;}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-photo" aria-hidden="true"></div>
+<main class="screen">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tile" aria-hidden="true">安</span>
+      <span class="brand-name">安泰小智</span>
+      <span class="store">红桥 · 邵公庄店</span>
+    </div>
+  </header>
+
+  <div class="title-row">
+    <h1>房源池</h1>
+    <a class="add-btn" href="intake.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"></use></svg>录入
+    </a>
+  </div>
+
+  <section class="pulse" aria-label="门店数据">
+    <div class="pulse-metrics">
+      <div class="pm"><b>36</b><span>在册</span></div>
+      <div class="pm"><b>28</b><span>在售</span></div>
+      <div class="pm warn"><b>1</b><span>待确认</span></div>
+    </div>
+    <div class="spark">
+      <div class="spark-label">7 日带看<b>20</b></div>
+      <svg class="sparkline" viewBox="0 0 76 30" aria-hidden="true">
+        <defs>
+          <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#C1121F" stop-opacity=".16"></stop>
+            <stop offset="1" stop-color="#C1121F" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M2 25 L14 19 L26 27 L39 10 L51 18 L64 4 L74 11 L74 30 L2 30 Z" fill="url(#sparkFill)"></path>
+        <path class="line" d="M2 25 L14 19 L26 27 L39 10 L51 18 L64 4 L74 11" fill="none" stroke="#C1121F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle cx="64" cy="4" r="2.4" fill="#C1121F"></circle>
+      </svg>
+    </div>
+  </section>
+
+  <div class="searchbar">
+    <button class="search-hit" aria-label="搜索小区、楼号">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-search-outline"></use></svg>
+      <span>搜小区、楼号</span>
+    </button>
+  </div>
+
+  <div class="seg-tabs" role="tablist" aria-label="房源状态">
+    <button class="seg-tab on" role="tab" aria-selected="true" data-filter="all">全部<b>36</b></button>
+    <button class="seg-tab" role="tab" aria-selected="false" data-filter="sale">在售<b>28</b></button>
+    <button class="seg-tab" role="tab" aria-selected="false" data-filter="pending">待确认<b>1</b></button>
+    <button class="seg-tab" role="tab" aria-selected="false" data-filter="pool">淘宝池<b>7</b></button>
+  </div>
+
+  <button class="alert">
+    <i aria-hidden="true"></i>
+    <span>君隆广场 1101 待核对</span>
+    <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+  </button>
+
+  <div class="list">
+    <button data-rise data-bump class="card sale" aria-label="仁爱花园 55号 903，46.5 平方米，1室1厅，118 万，带看 3 次">
+      <div class="card-in">
+        <div class="c-main">
+          <span class="c-name">仁爱花园 55号 903</span>
+          <div class="c-meta"><span>46.5㎡</span><i>·</i><span>1室1厅</span></div>
+        </div>
+        <div class="c-side">
+          <span class="c-price">118<em>万</em></span>
+          <div class="c-visits">带看 <b>3</b> 次</div>
+        </div>
+      </div>
+    </button>
+
+    <button data-rise data-bump class="card pending" aria-label="君隆广场 11号楼 1101，43 平方米，1室1厅，96 万，待核对">
+      <div class="card-in">
+        <div class="c-main">
+          <span class="c-name">君隆广场 11号楼 1101</span>
+          <div class="c-meta"><span>43㎡</span><i>·</i><span>1室1厅</span></div>
+        </div>
+        <div class="c-side">
+          <span class="c-price">96<em>万</em></span>
+          <div class="c-visits">带看 <b>0</b> 次</div>
+        </div>
+      </div>
+    </button>
+
+    <button data-rise data-bump class="card sale" aria-label="万科城市之光 3栋 1802，89.5 平方米，3室2厅，268 万，带看 1 次">
+      <div class="card-in">
+        <div class="c-main">
+          <span class="c-name">万科城市之光 3栋 1802</span>
+          <div class="c-meta"><span>89.5㎡</span><i>·</i><span>3室2厅</span></div>
+        </div>
+        <div class="c-side">
+          <span class="c-price">268<em>万</em></span>
+          <div class="c-visits">带看 <b>1</b> 次</div>
+        </div>
+      </div>
+    </button>
+
+    <button data-rise data-bump class="card pool" aria-label="远洋新干线 1-1-111，150 平方米，3室2厅，320 万，带看 1 次">
+      <div class="card-in">
+        <div class="c-main">
+          <span class="c-name">远洋新干线 1-1-111</span>
+          <div class="c-meta"><span>150㎡</span><i>·</i><span>3室2厅</span></div>
+        </div>
+        <div class="c-side">
+          <span class="c-price">320<em>万</em></span>
+          <div class="c-visits">带看 <b>1</b> 次</div>
+        </div>
+      </div>
+    </button>
+
+    <button data-rise data-bump class="card sale" aria-label="仁爱花园 12号 501，68 平方米，2室1厅，152 万，带看 2 次">
+      <div class="card-in">
+        <div class="c-main">
+          <span class="c-name">仁爱花园 12号 501</span>
+          <div class="c-meta"><span>68㎡</span><i>·</i><span>2室1厅</span></div>
+        </div>
+        <div class="c-side">
+          <span class="c-price">152<em>万</em></span>
+          <div class="c-visits">带看 <b>2</b> 次</div>
+        </div>
+      </div>
+    </button>
+  </div>
+</main>
+
+<div class="ask" role="group" aria-label="问小智">
+  <a class="ask-open" href="chat.html" aria-label="问小智：写文案、查房源">
+    <span class="ai-tile">智</span>
+    <span class="ask-copy"><b>问小智</b>：写文案、查房源</span>
+  </a>
+  <a class="ask-mic" href="home.html?state=recording" aria-label="语音问小智">
+    <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-microphone-outline"></use></svg>
+  </a>
+</div>
+
+<div class="rec-veil" aria-hidden="true"></div>
+<section class="rec-sheet" aria-label="语音输入">
+  <div class="rec-handle" aria-hidden="true"></div>
+  <div class="rec-top">
+    <span class="rec-live"><i></i>正在听</span>
+    <a class="rec-cancel" href="home.html">取消</a>
+  </div>
+  <div class="rec-time">00:03<span>录音中</span></div>
+  <div class="rec-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="rec-listen">点一下结束，<b>转成文字直接发出去</b>；要改可以发完在聊天里说。</p>
+  <div class="rec-transcript">红桥 100 万上下，先看两套。</div>
+  <a class="rec-done" href="chat.html?state=voice">结束并发送</a>
+  <p class="rec-hint">语音会自动转成文字，发到聊天里</p>
+  <div class="rec-safe"></div>
+</section>
+
+<nav class="tabbar" aria-label="主导航">
+  <div class="tabs">
+    <a class="tab on" href="home.html" aria-current="page">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-home-outline"></use></svg>房源
+    </a>
+    <a class="tab" href="create.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-palette-outline"></use></svg>创作
+    </a>
+    <a class="tab" href="customer.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-users-outline"></use></svg>客户
+    </a>
+    <a class="tab" href="me.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-user-outline"></use></svg>个人
+    </a>
+  </div>
+</nav>
+
+<script>
+(function(){
+  var doc = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rises = Array.prototype.slice.call(document.querySelectorAll('[data-rise]'));
+  var bumps = Array.prototype.slice.call(document.querySelectorAll('[data-bump]'));
+  var list = document.querySelector('.list');
+
+  if (!reduce && 'IntersectionObserver' in window) {
+    doc.classList.add('motion');
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) {
+          var el = entry.target;
+          var index = rises.indexOf(el);
+          el.style.transitionDelay = Math.min(index, 4) * 45 + 'ms';
+          el.classList.add('in');
+          window.setTimeout(function(){ el.style.transitionDelay = ''; }, 900);
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    rises.forEach(function(el){ io.observe(el); });
+  }
+
+  if (!reduce && bumps.length) {
+    var lastY = window.scrollY;
+    var frame = 0;
+    var idle = 0;
+    var line = window.innerHeight * 0.44;
+
+    function measure(){ line = window.innerHeight * 0.44; }
+
+    function onScroll(){
+      frame = 0;
+      var y = window.scrollY;
+      var down = y > lastY;
+      lastY = y;
+
+      if (list) {
+        list.classList.add('scrolling');
+        window.clearTimeout(idle);
+        idle = window.setTimeout(function(){ list.classList.remove('scrolling'); }, 150);
+      }
+
+      if (down) {
+        bumps.forEach(function(el){
+          if (el.dataset.hit) return;
+          var r = el.getBoundingClientRect();
+          if (r.top < line && r.top > line - 30) {
+            el.dataset.hit = '1';
+            el.classList.remove('hit');
+            void el.offsetWidth;
+            el.classList.add('hit');
+            window.setTimeout(function(){
+              el.classList.remove('hit');
+              delete el.dataset.hit;
+            }, 650);
+          }
+        });
+      }
+    }
+
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('scroll', function(){
+      if (!frame) frame = window.requestAnimationFrame(onScroll);
+    }, { passive: true });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.seg-tab'), function(seg){
+    seg.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.seg-tab'), function(s){
+        s.classList.remove('on');
+        s.setAttribute('aria-selected', 'false');
+      });
+      seg.classList.add('on');
+      seg.setAttribute('aria-selected', 'true');
+      var filter = seg.getAttribute('data-filter');
+      bumps.forEach(function(card){
+        card.hidden = filter !== 'all' && !card.classList.contains(filter);
+      });
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(tab){
+    tab.addEventListener('click', function(e){
+      var href = tab.getAttribute('href');
+      if (!href) return;
+      if (tab.classList.contains('on')) {
+        e.preventDefault();
+        tab.classList.remove('pop');
+        void tab.offsetWidth;
+        tab.classList.add('pop');
+        window.setTimeout(function(){ tab.classList.remove('pop'); }, 400);
+        return;
+      }
+      if (reduce) return;
+      e.preventDefault();
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){ t.classList.remove('on'); });
+      tab.classList.add('on');
+      doc.classList.add('leaving');
+      window.setTimeout(function(){ window.location.href = href; }, 180);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="dsh-design" content="miniprogram">
+<meta name="dsh-states" content="copy,poster">
+<title>安泰小智 · 创作</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .screen{padding:44px 14px 124px;min-height:812px;}
+
+  .topbar{height:44px;display:flex;align-items:center;}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0;}
+  .brand-tile{
+    width:27px;height:27px;border-radius:7px;flex-shrink:0;
+    background:var(--red);color:#FFF7F3;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:15px;font-weight:700;line-height:1;
+    box-shadow:0 2px 0 var(--red-deep),0 5px 10px -6px rgba(138,11,22,.55);
+  }
+  .brand-name{font-size:13px;font-weight:700;letter-spacing:.07em;white-space:nowrap;}
+  .store{
+    font-size:12px;color:var(--muted);white-space:nowrap;
+    padding-left:9px;border-left:1px solid var(--line-strong);
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .title-row{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .title-row h1{margin:0;font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.15;letter-spacing:.02em;}
+
+  .mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px;}
+  .mode-btn{
+    height:48px;display:flex;align-items:center;justify-content:center;gap:7px;
+    border:1px solid var(--line-strong);border-radius:12px;
+    background:var(--surface);color:var(--ink-2);font-size:14px;font-weight:600;
+    transition:transform .12s var(--ease),box-shadow .18s,background .18s,color .16s;
+  }
+  .mode-btn .ic{width:17px;height:17px;stroke-width:1.9;}
+  .mode-btn.on{
+    border-color:var(--red);color:#FFF7F3;
+    background:linear-gradient(180deg,#D8162B 0%,#C1121F 55%,#AE0E1A 100%);
+    box-shadow:0 3px 0 var(--red-deep),0 12px 18px -14px rgba(138,11,22,.7);
+  }
+  .mode-btn:active{transform:translateY(2px);}
+  .mode-btn.on:active{box-shadow:0 1px 0 var(--red-deep);}
+  .mode-panel{animation:modeIn .26s var(--ease);}
+
+  .pick{
+    margin-top:14px;padding:11px 12px;display:flex;align-items:center;gap:11px;
+    background:linear-gradient(180deg,#FFFFFF 0%,#FFFBF7 100%);
+    border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-card);
+  }
+  .pick-ic{
+    width:44px;height:44px;border-radius:10px;flex-shrink:0;
+    background:var(--red-tint);color:var(--red);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .pick-ic .ic{width:21px;height:21px;stroke-width:1.7;}
+  .pick-main{flex:1;min-width:0;}
+  .pick-main b{display:block;font-size:15px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pick-main span{display:block;margin-top:2px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .swap{
+    width:44px;height:44px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--line-strong);border-radius:10px;background:#FFFDFB;
+    color:var(--red);font-size:13px;font-weight:600;
+    transition:transform .12s var(--ease),background .15s;
+  }
+  .swap:active{transform:scale(.93);background:var(--red-soft);}
+
+  .tone-row{display:flex;align-items:center;gap:8px;margin-top:14px;}
+  .tone-label{font-size:12px;color:var(--faint);flex-shrink:0;margin-right:2px;}
+  .chip{
+    min-height:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);
+    color:var(--faint);font-size:13px;font-weight:500;white-space:nowrap;
+    box-shadow:0 1px 2px rgba(74,32,22,.04);
+    transition:transform .12s var(--ease),box-shadow .16s,background .16s,color .16s;
+  }
+  .chip:active{transform:scale(.95);}
+  .chip.on{
+    background:var(--red);border-color:var(--red);color:#FFF7F3;font-weight:600;
+    box-shadow:0 2px 0 var(--red-deep);
+  }
+
+  .output-stage{position:relative;margin-top:14px;}
+  .output{
+    position:relative;z-index:1;margin-top:0;padding:16px 14px 14px;
+    overflow:hidden;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.65) 0%,rgba(255,255,255,.12) 32%,rgba(255,255,255,0) 55%),
+      linear-gradient(118deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.05) 28%,rgba(255,255,255,0) 50%),
+      linear-gradient(158deg,rgba(255,252,248,.54) 0%,rgba(255,232,225,.48) 38%,rgba(255,198,186,.56) 100%);
+    border:1px solid rgba(255,255,255,.80);
+    border-radius:14px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.95),
+      inset 0 0 24px rgba(255,255,255,.30),
+      0 1px 0 rgba(255,255,255,.50),
+      0 22px 40px -28px rgba(74,32,22,.45);
+    backdrop-filter:blur(18px) saturate(150%);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);
+  }
+  .output::before{
+    content:"";position:absolute;left:1px;right:1px;top:1px;height:2px;z-index:2;
+    border-radius:13px 13px 0 0;
+    background:linear-gradient(90deg,rgba(193,18,31,.95) 0%,rgba(216,69,60,.70) 55%,rgba(239,169,158,.18) 100%);
+  }
+  .jelly-waves{
+    position:absolute;inset:0;z-index:0;border-radius:inherit;
+    pointer-events:none;overflow:hidden;
+    filter:blur(4px);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240' viewBox='0 0 600 240' preserveAspectRatio='none'%3E%3Cpath d='M0 240C50 240 100 160 150 160C200 160 250 240 300 240C350 240 400 160 450 160C500 160 550 240 600 240V240H0Z' fill='%23FF8E7A' fill-opacity='.55'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240' viewBox='0 0 600 240' preserveAspectRatio='none'%3E%3Cpath d='M0 240C50 240 100 150 150 150C200 150 250 240 300 240C350 240 400 150 450 150C500 150 550 240 600 240V240H0Z' fill='%23FFD7CB' fill-opacity='.45'/%3E%3C/svg%3E");
+    background-repeat:repeat-x;
+    background-size:620px 100%,620px 100%;
+    background-position:0 0,0 0;
+    opacity:.50;
+    animation:waveDrift 18s linear infinite;
+  }
+  .out-head,.post-text,.out-note{position:relative;z-index:1;}
+  .out-head{display:flex;align-items:center;gap:8px;}
+  .out-label{font-size:14px;font-weight:600;color:var(--ink);flex-shrink:0;}
+  .reroll{
+    margin-left:auto;
+    min-height:44px;min-width:44px;padding:0 4px;flex-shrink:0;
+    color:var(--red);font-size:12px;font-weight:600;
+    transition:transform .12s var(--ease);
+  }
+  .reroll:active{transform:scale(.94);}
+  .copy{
+    margin-left:0;min-height:44px;min-width:66px;padding:0 11px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    border:1px solid rgba(255,255,255,.85);border-radius:9px;
+    background:rgba(255,255,255,.62);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 14px -12px rgba(74,32,22,.5);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    color:var(--red);font-size:12px;font-weight:600;
+    transition:transform .12s var(--ease),background .16s;
+  }
+  .copy .ic{width:14px;height:14px;stroke-width:1.9;}
+  .copy:active{transform:scale(.94);}
+  .copy.copied{background:var(--red-soft);border-color:#F0CFC9;color:var(--red-deep);}
+
+  .post-text{margin-top:9px;}
+  .post-text p{
+    margin:0 0 7px;font-size:14px;line-height:1.85;color:var(--ink-2);
+    letter-spacing:.01em;transition:opacity .18s;
+  }
+  .post-text p:last-child{margin-bottom:0;}
+  .post-text.swap p{opacity:0;}
+  .out-note{
+    margin-top:14px;
+    font-size:11px;color:var(--faint);line-height:1.5;
+  }
+  .output.flash{animation:outFlash .5s var(--ease);}
+
+  .poster{
+    margin-top:16px;overflow:hidden;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;box-shadow:var(--shadow-card);
+  }
+  .poster-head{
+    padding:14px 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .poster-title{font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:baseline;gap:8px;}
+  .sel-count{font-size:12px;color:var(--faint);font-weight:400;}
+  .sel-all{
+    min-height:44px;min-width:44px;padding:0 8px;flex-shrink:0;
+    color:var(--red);font-size:12px;font-weight:600;
+    transition:transform .12s var(--ease);
+  }
+  .sel-all:active{transform:scale(.94);}
+
+  .pick-list{display:block;}
+  .pick-item{
+    width:100%;min-height:62px;padding:10px 14px;
+    display:flex;align-items:center;gap:10px;text-align:left;
+    border-top:1px solid var(--line);
+    transition:background .16s;
+  }
+  .pick-item:active{background:var(--red-tint);}
+  .pick-item.on{background:#FFF8F5;}
+  .pi-main{flex:1;min-width:0;}
+  .pi-main b{display:block;font-size:14px;font-weight:600;line-height:1.4;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pi-main span{display:block;margin-top:2px;font-size:12px;color:var(--muted);}
+  .pi-price{
+    font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.25;
+    color:var(--ink);flex-shrink:0;
+  }
+  .pi-price em{font-family:var(--sans);font-style:normal;font-size:11px;font-weight:500;color:var(--muted);margin-left:2px;}
+  .pi-check{
+    position:relative;width:22px;height:22px;flex-shrink:0;
+    border:1.5px solid var(--line-strong);border-radius:7px;background:#FFF;
+    transition:background .16s,border-color .16s;
+  }
+  .pick-item.on .pi-check{background:var(--red);border-color:var(--red);}
+  .pick-item.on .pi-check::after{
+    content:"";position:absolute;left:7px;top:3px;width:5px;height:9px;
+    border-right:2px solid #FFF7F3;border-bottom:2px solid #FFF7F3;
+    transform:rotate(45deg);
+  }
+
+  .poster-foot{padding:12px 14px 14px;border-top:1px solid var(--line);}
+  .poster-btn{
+    width:100%;height:52px;display:flex;align-items:center;justify-content:center;
+    border-radius:12px;color:#FFF7F3;font-size:15px;font-weight:600;letter-spacing:.04em;
+    background:linear-gradient(180deg,#D8162B 0%,#C1121F 55%,#AE0E1A 100%);
+    box-shadow:0 4px 0 var(--red-deep),0 16px 24px -16px rgba(138,11,22,.7);
+    transition:transform .12s var(--ease),box-shadow .12s var(--ease),background .18s;
+  }
+  .poster-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-deep),0 6px 12px -10px rgba(138,11,22,.7);}
+  .poster-btn.tapped{animation:btnTapped .22s ease-out;}
+  @keyframes btnTapped{
+    0%{transform:translateY(0);}
+    45%{transform:translateY(3px);}
+    100%{transform:translateY(0);}
+  }
+  .poster-btn:disabled{
+    background:var(--line);box-shadow:none;color:var(--faint);cursor:default;
+    transform:none;
+  }
+  @keyframes outFlash{
+    0%{outline:0 solid rgba(193,18,31,0);}
+    35%{outline:3px solid rgba(193,18,31,.14);}
+    100%{outline:0 solid rgba(193,18,31,0);}
+  }
+  @keyframes modeIn{
+    from{opacity:0;transform:translateY(6px);}
+    to{opacity:1;transform:none;}
+  }
+
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--surface);border-top:1px solid var(--line);
+    padding-bottom:34px;
+    box-shadow:0 -10px 24px -20px rgba(74,32,22,.4);
+  }
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);height:52px;}
+  .tab{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:var(--faint);font-size:12px;text-decoration:none;
+  }
+  .tab .ic{width:21px;height:21px;stroke-width:1.7;}
+  .tab.on{color:var(--red);font-weight:600;}
+  .tab.on .ic{stroke-width:2;}
+  .tab.pop .ic{animation:tabPop .34s var(--ease);}
+  .tab.on::before{
+    content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:24px;height:2px;background:var(--red);border-radius:0 0 3px 3px;
+  }
+
+  @keyframes waveDrift{
+    from{background-position:0 0,0 0;}
+    to{background-position:-620px 0,-620px 0;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .mode-panel{animation:none;}
+    .jelly-waves{animation:none;}
+    .mode-btn,.chip,.copy,.reroll,.sel-all,.pick-item,.poster-btn{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-photo" aria-hidden="true"></div>
+<main class="screen">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tile" aria-hidden="true">安</span>
+      <span class="brand-name">安泰小智</span>
+      <span class="store">红桥 · 邵公庄店</span>
+    </div>
+  </header>
+
+  <div class="title-row">
+    <h1>创作</h1>
+  </div>
+
+  <div class="mode-row" role="tablist" aria-label="创作类型" data-rise>
+    <button class="mode-btn on" id="modeCopy" role="tab" aria-selected="true" aria-controls="copyPanel">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-message-outline"></use></svg>生成文案
+    </button>
+    <button class="mode-btn" id="modePoster" role="tab" aria-selected="false" aria-controls="posterPanel">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-photo-outline"></use></svg>房源海报
+    </button>
+  </div>
+
+  <section class="mode-panel" id="copyPanel" role="tabpanel" aria-labelledby="modeCopy">
+    <section class="pick" data-rise aria-label="当前房源">
+      <span class="pick-ic" aria-hidden="true"><svg class="ic"><use href="icons.svg#ic-tabler-home-outline"></use></svg></span>
+      <div class="pick-main">
+        <b id="pickName">仁爱花园 55号 903</b>
+        <span id="pickMeta">46.5㎡ · 1室1厅 · 118 万</span>
+      </div>
+      <button class="swap" id="swapBtn" aria-label="换一套房源">换</button>
+    </section>
+
+    <div class="tone-row" role="group" aria-label="文案风格">
+      <span class="tone-label">风格</span>
+      <button class="chip on" data-style="moments">朋友圈</button>
+      <button class="chip" data-style="group">微信群</button>
+      <button class="chip" data-style="pro">专业介绍</button>
+      <button class="chip" data-style="price">突出价格</button>
+    </div>
+
+    <div class="output-stage">
+    <section class="output" id="output" data-rise aria-live="polite">
+      <div class="jelly-waves" aria-hidden="true"></div>
+      <div class="out-head">
+        <span class="out-label">文案预览</span>
+        <button class="reroll" id="rerollBtn" aria-label="换一条文案">换一条</button>
+        <button class="copy" id="copyBtn" aria-label="复制文案">
+          <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-copy-outline"></use></svg>复制
+        </button>
+      </div>
+      <div class="post-text" id="postText">
+        <p>诚心卖！仁爱花园 55 号 2 单元 903，46.5㎡ 一室一厅。</p>
+        <p>满五唯一，税费省心；9/10 层，南北通透，采光很好。</p>
+        <p>118 万，钥匙在我这，随时约看。</p>
+      </div>
+      <div class="out-note">发布前请核对面积、价格和房屋状态。</div>
+    </section>
+    </div>
+  </section>
+
+  <section class="mode-panel" id="posterPanel" role="tabpanel" aria-labelledby="modePoster" hidden>
+    <div class="poster">
+      <div class="poster-head">
+        <div class="poster-title">选择房源 <span class="sel-count" id="selCount">已选 3 套</span></div>
+        <button class="sel-all" id="selAll">全选</button>
+      </div>
+
+      <div class="pick-list" id="pickList">
+        <button class="pick-item on" data-i="0" aria-pressed="true">
+          <span class="pi-main"><b>仁爱花园 55号 903</b><span>46.5㎡ · 1室1厅</span></span>
+          <span class="pi-price">118<em>万</em></span>
+          <span class="pi-check" aria-hidden="true"></span>
+        </button>
+        <button class="pick-item on" data-i="1" aria-pressed="true">
+          <span class="pi-main"><b>君隆广场 11号楼 1101</b><span>43㎡ · 1室1厅</span></span>
+          <span class="pi-price">96<em>万</em></span>
+          <span class="pi-check" aria-hidden="true"></span>
+        </button>
+        <button class="pick-item on" data-i="2" aria-pressed="true">
+          <span class="pi-main"><b>万科城市之光 3栋 1802</b><span>89.5㎡ · 3室2厅</span></span>
+          <span class="pi-price">268<em>万</em></span>
+          <span class="pi-check" aria-hidden="true"></span>
+        </button>
+        <button class="pick-item" data-i="3" aria-pressed="false">
+          <span class="pi-main"><b>远洋新干线 1-1-111</b><span>150㎡ · 3室2厅</span></span>
+          <span class="pi-price">320<em>万</em></span>
+          <span class="pi-check" aria-hidden="true"></span>
+        </button>
+        <button class="pick-item" data-i="4" aria-pressed="false">
+          <span class="pi-main"><b>仁爱花园 12号 501</b><span>68㎡ · 2室1厅</span></span>
+          <span class="pi-price">152<em>万</em></span>
+          <span class="pi-check" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="poster-foot">
+        <button class="poster-btn" id="posterBtn">生成 3 张海报</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="主导航">
+  <div class="tabs">
+    <a class="tab" href="home.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-home-outline"></use></svg>房源
+    </a>
+    <a class="tab on" href="create.html" aria-current="page">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-palette-outline"></use></svg>创作
+    </a>
+    <a class="tab" href="customer.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-users-outline"></use></svg>客户
+    </a>
+    <a class="tab" href="me.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-user-outline"></use></svg>个人
+    </a>
+  </div>
+</nav>
+
+<script>
+(function(){
+  var doc = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var listings = [
+    {
+      name: '仁爱花园 55号 903',
+      meta: '46.5㎡ · 1室1厅 · 118 万',
+      moments: [
+        ['诚心卖！仁爱花园 55 号 2 单元 903，46.5㎡ 一室一厅。', '满五唯一，税费省心；9/10 层，南北通透，采光很好。', '118 万，钥匙在我这，随时约看。'],
+        ['仁爱花园 903，今天刚把房子收拾好，46.5㎡ 一室一厅。', '满五唯一，9/10 层，南北通透；118 万。', '想看房随时联系我，工作日晚间也能约。']
+      ],
+      group: [
+        ['【仁爱花园 55号 903】46.5㎡ 一室一厅，9/10 层。', '满五唯一，118 万，钥匙在手。', '随时可看，私信我约时间。'],
+        ['【仁爱 903】46.5㎡ · 1室1厅 · 118 万', '满五唯一 · 南北通透 · 9/10 层', '今天下午可看，私信。']
+      ],
+      pro: [
+        ['房源：仁爱花园 55 号 2 单元 903。', '建筑面积 46.5㎡，一室一厅，9/10 层，南北通透；满五唯一，挂牌 118 万。', '看房请联系我预约，工作日晚间可安排。'],
+        ['仁爱花园 55 号 2 单元 903 出售。', '46.5㎡，一室一厅，9/10 层；满五唯一，税费成本低；挂牌价 118 万。', '可预约看房，钥匙在手。']
+      ],
+      price: [
+        ['118 万，仁爱花园 55 号 903，46.5㎡ 一室一厅。', '满五唯一，9/10 层，南北通透，采光好。', '价格可谈，钥匙在我这，随时看房。'],
+        ['118 万买仁爱花园 903，46.5㎡ 一室一厅。', '满五唯一省税费，南北通透；9/10 层。', '业主诚心卖，今天就能约看。']
+      ]
+    },
+    {
+      name: '万科城市之光 3栋 1802',
+      meta: '89.5㎡ · 3室2厅 · 268 万',
+      moments: [
+        ['万科城市之光 3 栋 1802，89.5㎡ 三室两厅，268 万。', '南北通透，业主换房诚心卖，周末可约看。', '小区环境安静，适合一家人住。'],
+        ['这套万科 1802 很适合一家人住，89.5㎡ 三室两厅。', '南北通透，18/26 层，268 万，业主换房。', '周末可约看，提前联系我。']
+      ],
+      group: [
+        ['【万科城市之光 1802】89.5㎡ · 3室2厅', '南北通透 · 18/26 层 · 268 万', '业主换房，周末可看，私信约。'],
+        ['【万科 1802】89.5㎡ 三室两厅，268 万。', '南北通透，18/26 层，业主诚心卖。', '周末看房，提前说一声。']
+      ],
+      pro: [
+        ['房源：万科城市之光 3 栋 1802。', '建筑面积 89.5㎡，三室两厅，18/26 层，南北通透；挂牌 268 万。', '业主换房，看房请提前一天预约。'],
+        ['万科城市之光 3 栋 1802 出售。', '89.5㎡，三室两厅，18/26 层，南北通透；挂牌价 268 万。', '可安排周末看房，请提前联系。']
+      ],
+      price: [
+        ['268 万，万科城市之光 3 栋 1802，89.5㎡ 三室两厅。', '南北通透，18/26 层，业主换房诚心卖。', '价格可谈，周末可约看。'],
+        ['268 万买万科 1802，89.5㎡ 三室两厅。', '南北通透，18/26 层，业主换房。', '周末看房，提前联系我。']
+      ]
+    }
+  ];
+
+  var style = 'moments';
+  var li = 0, idx = 0;
+
+  var pickName = document.getElementById('pickName');
+  var pickMeta = document.getElementById('pickMeta');
+  var postText = document.getElementById('postText');
+  var paras = Array.prototype.slice.call(postText.querySelectorAll('p'));
+  var output = document.getElementById('output');
+  var copyBtn = document.getElementById('copyBtn');
+  var rerollBtn = document.getElementById('rerollBtn');
+  var swapBtn = document.getElementById('swapBtn');
+
+  function render(flash){
+    var l = listings[li];
+    var copy = l[style][idx];
+    paras.forEach(function(p, i){ p.textContent = copy[i]; });
+    if (flash && !reduce) {
+      output.classList.remove('flash'); void output.offsetWidth; output.classList.add('flash');
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(chip){
+    chip.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(c){ c.classList.remove('on'); });
+      chip.classList.add('on');
+      style = chip.getAttribute('data-style');
+      idx = 0;
+      render(true);
+    });
+  });
+
+  rerollBtn.addEventListener('click', function(){
+    idx = (idx + 1) % listings[li][style].length;
+    render(true);
+  });
+
+  swapBtn.addEventListener('click', function(){
+    li = (li + 1) % listings.length;
+    idx = 0;
+    pickName.textContent = listings[li].name;
+    pickMeta.textContent = listings[li].meta;
+    render(true);
+  });
+
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copied(){
+    if (copyBtn.dataset.busy) return;
+    copyBtn.dataset.busy = '1';
+    var old = copyBtn.innerHTML;
+    copyBtn.classList.add('copied');
+    copyBtn.textContent = '已复制';
+    window.setTimeout(function(){
+      copyBtn.classList.remove('copied');
+      copyBtn.innerHTML = old;
+      delete copyBtn.dataset.busy;
+    }, 1600);
+  }
+
+  copyBtn.addEventListener('click', function(){
+    var text = paras.map(function(p){ return p.textContent; }).join('\n\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(copied, function(){
+        if (fallbackCopy(text)) copied();
+      });
+    } else if (fallbackCopy(text)) {
+      copied();
+    }
+  });
+
+  var modeCopy = document.getElementById('modeCopy');
+  var modePoster = document.getElementById('modePoster');
+  var copyPanel = document.getElementById('copyPanel');
+  var posterPanel = document.getElementById('posterPanel');
+
+  function setMode(next){
+    var isCopy = next === 'copy';
+    modeCopy.classList.toggle('on', isCopy);
+    modePoster.classList.toggle('on', !isCopy);
+    modeCopy.setAttribute('aria-selected', isCopy ? 'true' : 'false');
+    modePoster.setAttribute('aria-selected', isCopy ? 'false' : 'true');
+    copyPanel.hidden = !isCopy;
+    posterPanel.hidden = isCopy;
+  }
+
+  modeCopy.addEventListener('click', function(){
+    if (!copyPanel.hidden) {
+      idx = (idx + 1) % listings[li][style].length;
+      render(true);
+      return;
+    }
+    setMode('copy');
+  });
+  modePoster.addEventListener('click', function(){ setMode('poster'); });
+
+  var startMode = new URLSearchParams(window.location.search).get('state')
+    || new URLSearchParams(window.location.search).get('mode');
+  if (startMode === 'poster') setMode('poster');
+
+  var selected = [0, 1, 2];
+  var pickList = document.getElementById('pickList');
+  var selCount = document.getElementById('selCount');
+  var selAll = document.getElementById('selAll');
+  var posterBtn = document.getElementById('posterBtn');
+  var rows = Array.prototype.slice.call(pickList.querySelectorAll('.pick-item'));
+
+  function renderPoster(){
+    rows.forEach(function(row){
+      var i = Number(row.getAttribute('data-i'));
+      var on = selected.indexOf(i) > -1;
+      row.classList.toggle('on', on);
+      row.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    selCount.textContent = '已选 ' + selected.length + ' 套';
+    posterBtn.textContent = selected.length ? '生成 ' + selected.length + ' 张海报' : '请选择房源';
+    posterBtn.disabled = selected.length === 0;
+    selAll.textContent = selected.length === rows.length ? '清空' : '全选';
+  }
+
+  pickList.addEventListener('click', function(e){
+    var row = e.target.closest('.pick-item');
+    if (!row) return;
+    var i = Number(row.getAttribute('data-i'));
+    var pos = selected.indexOf(i);
+    if (pos > -1) selected.splice(pos, 1);
+    else selected.push(i);
+    selected.sort(function(a, b){ return a - b; });
+    renderPoster();
+  });
+
+  selAll.addEventListener('click', function(){
+    selected = selected.length === rows.length
+      ? []
+      : rows.map(function(row){ return Number(row.getAttribute('data-i')); });
+    renderPoster();
+  });
+
+  posterBtn.addEventListener('click', function(){
+    if (!selected.length) return;
+    posterBtn.classList.remove('tapped');
+    void posterBtn.offsetWidth;
+    posterBtn.classList.add('tapped');
+  });
+
+  renderPoster();
+
+  var rises = Array.prototype.slice.call(document.querySelectorAll('[data-rise]'));
+  if (!reduce && 'IntersectionObserver' in window) {
+    doc.classList.add('motion');
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) {
+          var el = entry.target;
+          el.style.transitionDelay = Math.min(rises.indexOf(el), 4) * 55 + 'ms';
+          el.classList.add('in');
+          window.setTimeout(function(){ el.style.transitionDelay = ''; }, 900);
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    rises.forEach(function(el){ io.observe(el); });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(tab){
+    tab.addEventListener('click', function(e){
+      var href = tab.getAttribute('href');
+      if (!href) return;
+      if (tab.classList.contains('on')) {
+        e.preventDefault();
+        tab.classList.remove('pop'); void tab.offsetWidth; tab.classList.add('pop');
+        window.setTimeout(function(){ tab.classList.remove('pop'); }, 400);
+        return;
+      }
+      if (reduce) return;
+      e.preventDefault();
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){ t.classList.remove('on'); });
+      tab.classList.add('on');
+      doc.classList.add('leaving');
+      window.setTimeout(function(){ window.location.href = href; }, 180);
+    });
+  });
+})();
+</script>
+</body>
+</html>

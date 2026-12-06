@@ -3,6 +3,7 @@ var api = require('../../utils/api.js');
 Page({
   data: {
     loading: false,
+    agreed: true,
     // 仅调试用：mock 模式下可以直接指定 openid 切换账号
     accounts: [
       { name: '张三（店长）', openid: 'mock_1' },
@@ -15,6 +16,10 @@ Page({
   onLogin: function () {
     var self = this;
     if (this.data.loading) return;
+    if (!this.data.agreed) {
+      wx.showToast({ title: '请先勾选协议', icon: 'none' });
+      return;
+    }
     this.setData({ loading: true });
     wx.login({
       success: function (res) {
@@ -37,6 +42,10 @@ Page({
     if (this.data.loading) return;
     this.setData({ loading: true });
     this.doLogin('mock:' + e.currentTarget.dataset.openid);
+  },
+
+  onToggleTerms: function () {
+    this.setData({ agreed: !this.data.agreed });
   },
 
   doLogin: function (code) {

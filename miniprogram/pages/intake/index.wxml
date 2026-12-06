@@ -1,138 +1,166 @@
-<view class="page">
-  <view class="notice">
+<view class="ipage {{parsed ? 'parsed-view' : ''}}" style="padding-top:{{navTop + 8}}px">
+  <view class="ihead">
+    <view class="iback" bindtap="onBack" hover-class="iback-press">
+      <view class="iback-arrow"></view>
+    </view>
+    <view class="itile">录</view>
+    <view class="iwho"><text>录入房源</text></view>
+  </view>
+
+  <view class="notice" wx:if="{{!parsed}}">
     <view class="notice-dot"></view>
-    <view class="notice-text">粘贴房源文字，或直接粘贴小红书 / 贝壳 / 安居客的分享链接。字段核对后再入库。</view>
+    <text>粘贴房源文字，或直接粘贴 <text class="notice-b">小红书 / 贝壳 / 安居客</text> 的分享链接。字段核对后再入库。</text>
   </view>
 
-  <view class="card hint-card" wx:if="{{sourceHint}}">
-    <view class="muted">{{sourceHint}}</view>
-  </view>
-
-  <view class="card hint-card warn-hint" wx:if="{{dedupeHint}}">
-    <view>{{dedupeHint}}</view>
-  </view>
-
-  <view class="card">
-    <view class="sec"><view class="sec-bar"></view><view class="sec-title">粘贴房源文本</view></view>
+  <!-- 粘贴 -->
+  <view class="icard paste-only" wx:if="{{!parsed}}">
+    <view class="isec"><text class="isec-title">粘贴房源文本</text></view>
     <textarea
-      class="input-area"
+      class="ita"
       value="{{text}}"
-      placeholder="例：万科城市之光 3栋2单元1802 3室2厅1卫 89.5平 精装 320万 满五唯一"
-      placeholder-class="ph"
       maxlength="2000"
+      placeholder="例：万科城市之光 3栋2单元1802 3室2厅1卫 89.5平 精装 320万 满五唯一"
+      placeholder-class="iph"
       bindinput="onInput"
-      auto-height
-    />
-    <view class="btn btn-primary parse-btn" bindtap="onParse">{{loading ? '解析中…' : '解析'}}</view>
-
+      cursor-spacing="30"
+    ></textarea>
+    <view class="icount">{{text.length}} / 2000</view>
+    <view class="parse-btn" bindtap="onParse" hover-class="parse-btn-press">
+      <text>{{loading ? '解析中…' : '解析'}}</text>
+    </view>
     <view class="alt-row">
-      <view class="alt-btn" bindtap="onPickImage">{{imageLoading ? '识别中…' : '截图识别'}}</view>
-      <view
-        class="alt-btn {{recording ? 'rec' : ''}}"
-        bindtouchstart="onVoiceStart"
-        bindtouchend="onVoiceEnd"
-        bindtouchcancel="onVoiceEnd"
-      >{{recording ? '松手结束' : '按住说话'}}</view>
+      <view class="alt-btn" bindtap="onPickImage" hover-class="alt-btn-press">
+        <image class="alt-icon" src="/assets/icons/photo-muted.png" mode="aspectFit"></image>
+        <text>{{imageLoading ? '识别中…' : '截图识别'}}</text>
+      </view>
+      <view class="alt-btn" bindtouchstart="onVoiceStart" bindtouchend="onVoiceEnd" hover-class="alt-btn-press">
+        <image class="alt-icon" src="/assets/icons/mic.png" mode="aspectFit"></image>
+        <text>{{recording ? '松开结束' : '按住说话'}}</text>
+      </view>
     </view>
   </view>
 
+  <!-- 解析结果 -->
   <block wx:if="{{parsed}}">
-    <view class="card tip" wx:if="{{matched.length}}">
-      <view class="muted">已识别：{{matched}}</view>
+    <view class="result-head">
+      <view class="result-check">✓</view>
+      <view class="result-main">
+        <text class="result-title">已识别，开始核对</text>
+        <text class="result-meta">{{resultMeta}}</text>
+      </view>
+      <view class="repaste" bindtap="onRepaste">重新粘贴</view>
     </view>
 
-    <view class="card warn" wx:if="{{warnings.length}}">
-      <view class="warn-title">需要你确认</view>
-      <view wx:for="{{warnings}}" wx:key="*this" class="warn-item">· {{item}}</view>
+    <view class="hint" wx:if="{{sourceHint}}"><text>{{sourceHint}}</text></view>
+    <view class="hint" wx:if="{{dedupeHint}}"><text>{{dedupeHint}}</text></view>
+    <view class="hint matched" wx:if="{{matchedText}}"><text>{{matchedText}}</text></view>
+
+    <view class="warn" wx:if="{{warnings.length}}">
+      <text class="warn-title">{{warnings.length}} 处需要你确认</text>
+      <text class="warn-line" wx:for="{{warnings}}" wx:key="*this">{{item}}</text>
     </view>
 
-    <view class="card">
-      <view class="sec"><view class="sec-bar"></view><view class="sec-title">字段确认</view></view>
-
-      <view class="seg dealtype">
-        <view class="seg-item {{draft.dealType === '出售' ? 'on' : ''}}" data-type="出售" bindtap="onDealType">出售</view>
-        <view class="seg-item {{draft.dealType === '出租' ? 'on' : ''}}" data-type="出租" bindtap="onDealType">出租</view>
+    <view class="icard form-card">
+      <view class="form-sec"><text>基本信息</text></view>
+      <view class="seg">
+        <view class="seg-item {{draft.dealType === '出售' ? 'on' : ''}}" bindtap="onDealType" data-type="出售">出售</view>
+        <view class="seg-item {{draft.dealType !== '出售' ? 'on' : ''}}" bindtap="onDealType" data-type="出租">出租</view>
       </view>
 
-      <view class="field">
-        <view class="label">小区名 *</view>
-        <input class="value" value="{{draft.community}}" data-field="community" bindinput="onField" placeholder="去重依赖它" placeholder-class="ph" />
-      </view>
-      <view class="row">
-        <view class="field half">
-          <view class="label">座栋</view>
-          <input class="value" value="{{draft.building}}" data-field="building" bindinput="onField" placeholder="—" placeholder-class="ph" />
+      <view class="igrid">
+        <view class="ifield full">
+          <text class="flabel">小区名 <text class="req">*</text></text>
+          <input class="ival" value="{{draft.community}}" data-field="community" bindinput="onField" placeholder="必填" placeholder-class="iph" />
         </view>
-        <view class="field half">
-          <view class="label">单元</view>
-          <input class="value" value="{{draft.unit}}" data-field="unit" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        <view class="ifield">
+          <text class="flabel">座栋</text>
+          <input class="ival" value="{{draft.building}}" data-field="building" bindinput="onField" placeholder="—" placeholder-class="iph" />
         </view>
-      </view>
-      <view class="row">
-        <view class="field half">
-          <view class="label">房号</view>
-          <input class="value" value="{{draft.roomNo}}" data-field="roomNo" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        <view class="ifield">
+          <text class="flabel">单元</text>
+          <input class="ival" value="{{draft.unit}}" data-field="unit" bindinput="onField" placeholder="—" placeholder-class="iph" />
         </view>
-        <view class="field half">
-          <view class="label">装修</view>
-          <picker mode="selector" range="{{decorations}}" value="{{decorIndex}}" bindchange="onDecor">
-            <view class="value picker">{{draft.decoration || '请选择'}}<text class="chev">›</text></view>
+        <view class="ifield">
+          <text class="flabel">房号</text>
+          <input class="ival" value="{{draft.roomNo}}" data-field="roomNo" bindinput="onField" placeholder="—" placeholder-class="iph" />
+        </view>
+        <view class="ifield">
+          <text class="flabel">装修</text>
+          <picker range="{{decorations}}" value="{{decorIndex}}" bindchange="onDecor">
+            <view class="ival picker-val">
+              <text class="{{draft.decoration ? '' : 'placeholder'}}">{{draft.decoration || '—'}}</text>
+              <text class="ichev">›</text>
+            </view>
           </picker>
         </view>
-      </view>
-      <view class="row">
-        <view class="field half">
-          <view class="label">楼层</view>
-          <input class="value" type="number" value="{{draft.floor}}" data-field="floor" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        <view class="ifield">
+          <text class="flabel">楼层</text>
+          <input class="ival" type="number" value="{{draft.floor}}" data-field="floor" bindinput="onField" placeholder="—" placeholder-class="iph" />
         </view>
-        <view class="field half">
-          <view class="label">总层数</view>
-          <input class="value" type="number" value="{{draft.floorTotal}}" data-field="floorTotal" bindinput="onField" placeholder="—" placeholder-class="ph" />
+        <view class="ifield">
+          <text class="flabel">总层数</text>
+          <input class="ival" type="number" value="{{draft.floorTotal}}" data-field="floorTotal" bindinput="onField" placeholder="—" placeholder-class="iph" />
         </view>
       </view>
-      <view class="row">
-        <view class="field third">
-          <view class="label">室</view>
-          <input class="value" type="number" value="{{draft.rooms}}" data-field="rooms" bindinput="onField" placeholder="—" placeholder-class="ph" />
-        </view>
-        <view class="field third">
-          <view class="label">厅</view>
-          <input class="value" type="number" value="{{draft.halls}}" data-field="halls" bindinput="onField" placeholder="—" placeholder-class="ph" />
-        </view>
-        <view class="field third">
-          <view class="label">卫</view>
-          <input class="value" type="number" value="{{draft.baths}}" data-field="baths" bindinput="onField" placeholder="—" placeholder-class="ph" />
-        </view>
-      </view>
-      <view class="row">
-        <view class="field half">
-          <view class="label">面积 ㎡</view>
-          <input class="value" type="digit" value="{{draft.area}}" data-field="area" bindinput="onField" placeholder="—" placeholder-class="ph" />
-        </view>
-        <view class="field half">
-          <view class="label">单价 元/㎡</view>
-          <input class="value" type="number" value="{{draft.unitPrice}}" data-field="unitPrice" bindinput="onField" placeholder="—" placeholder-class="ph" />
-        </view>
-      </view>
-      <view class="row">
-        <view class="field half">
-          <view class="label">售价 万</view>
-          <input class="value" type="digit" value="{{draft.salePrice}}" data-field="salePrice" bindinput="onField" placeholder="—" placeholder-class="ph" />
-        </view>
-        <view class="field half">
-          <view class="label">租价 元/月</view>
-          <input class="value" type="digit" value="{{draft.rentPrice}}" data-field="rentPrice" bindinput="onField" placeholder="—" placeholder-class="ph" />
-        </view>
-      </view>
-      <view class="field last">
-        <view class="label">备注</view>
-        <input class="value" value="{{draft.remark}}" data-field="remark" bindinput="onField" placeholder="满五唯一 / 急售" placeholder-class="ph" />
-      </view>
-    </view>
 
-    <view class="row actions">
-      <view class="btn btn-ghost grow" bindtap="onCancel">取消</view>
-      <view class="btn btn-primary grow" style="margin-left: 16rpx" bindtap="onSave">确认入库</view>
+      <view class="form-sec"><text>面积与价格</text></view>
+      <view class="igrid three">
+        <view class="ifield">
+          <text class="flabel">室</text>
+          <input class="ival" type="number" value="{{draft.rooms}}" data-field="rooms" bindinput="onField" placeholder="—" placeholder-class="iph" />
+        </view>
+        <view class="ifield">
+          <text class="flabel">厅</text>
+          <input class="ival" type="number" value="{{draft.halls}}" data-field="halls" bindinput="onField" placeholder="—" placeholder-class="iph" />
+        </view>
+        <view class="ifield">
+          <text class="flabel">卫</text>
+          <input class="ival" type="number" value="{{draft.baths}}" data-field="baths" bindinput="onField" placeholder="—" placeholder-class="iph" />
+        </view>
+      </view>
+      <view class="igrid i-gap">
+        <view class="ifield">
+          <text class="flabel">面积</text>
+          <view class="ival unit-val">
+            <input class="unit-input" type="digit" value="{{draft.area}}" data-field="area" bindinput="onField" placeholder="—" placeholder-class="iph" />
+            <text class="iunit">㎡</text>
+          </view>
+        </view>
+        <view class="ifield">
+          <text class="flabel">单价</text>
+          <view class="ival unit-val">
+            <input class="unit-input" type="digit" value="{{draft.unitPrice}}" data-field="unitPrice" bindinput="onField" placeholder="—" placeholder-class="iph" />
+            <text class="iunit">元/㎡</text>
+          </view>
+        </view>
+        <view class="ifield">
+          <text class="flabel">售价</text>
+          <view class="ival unit-val">
+            <input class="unit-input" type="digit" value="{{draft.salePrice}}" data-field="salePrice" bindinput="onField" placeholder="—" placeholder-class="iph" />
+            <text class="iunit">万</text>
+          </view>
+        </view>
+        <view class="ifield">
+          <text class="flabel">租价</text>
+          <view class="ival unit-val">
+            <input class="unit-input" type="digit" value="{{draft.rentPrice}}" data-field="rentPrice" bindinput="onField" placeholder="—" placeholder-class="iph" />
+            <text class="iunit">元/月</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-sec"><text>备注</text></view>
+      <view class="igrid">
+        <view class="ifield full">
+          <text class="flabel">备注</text>
+          <input class="ival" value="{{draft.remark}}" data-field="remark" bindinput="onField" placeholder="满五唯一、钥匙在手…" placeholder-class="iph" />
+        </view>
+      </view>
     </view>
   </block>
+
+  <view class="savebar" wx:if="{{parsed}}">
+    <view class="save-ghost" bindtap="onCancel" hover-class="save-press">取消</view>
+    <view class="save-primary" bindtap="onSave" hover-class="save-press">{{loading ? '入库中…' : '确认入库'}}</view>
+  </view>
 </view>

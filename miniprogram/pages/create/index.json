@@ -1,6 +1,5 @@
 {
-  "navigationBarTitleText": "创作空间",
-  "usingComponents": {
-    "xiaozhi": "/components/xiaozhi/index"
-  }
+  "navigationStyle": "custom",
+  "backgroundColor": "#F7F1E9",
+  "usingComponents": {}
 }

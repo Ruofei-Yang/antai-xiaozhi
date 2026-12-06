@@ -1,4 +1,6 @@
 {
-  "navigationBarTitleText": "录入房源",
+  "navigationStyle": "custom",
+  "backgroundColor": "#F7F1E9",
+  "navigationBarTextStyle": "black",
   "usingComponents": {}
 }

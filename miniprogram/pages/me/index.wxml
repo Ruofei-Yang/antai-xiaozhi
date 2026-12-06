@@ -1,73 +1,79 @@
-<view class="page">
-  <view class="head">
-    <view class="h1">个人</view>
-    <view class="head-sub">账号、门店数据与设置</view>
-  </view>
+<view class="screen">
+  <image class="bg" src="/assets/bg-community.jpg" mode="aspectFill"></image>
+  <view class="bg-veil"></view>
 
-  <view class="profile-card">
-    <view class="profile-inner">
-      <view class="avatar">{{initial}}</view>
-      <view class="grow">
-        <view class="name">{{name}}</view>
-        <view class="slogan">{{slogan}}</view>
+  <view class="nav" style="padding-top:{{navTop}}px">
+    <view class="nav-inner">
+      <view class="brand">
+        <view class="mark">安</view>
+        <text class="brand-name">安泰小智</text>
+        <view class="brand-sep"></view>
+        <text class="store">红桥 · 邵公庄店</text>
       </view>
-      <view class="login-btn" bindtap="onLogin">{{name === '未登录' ? '去登录' : '切换'}}</view>
     </view>
   </view>
 
-  <view class="card stats">
-    <view class="stat">
-      <view class="num">{{listingCount}}</view>
-      <view class="stat-label">房源</view>
+  <view class="title-row">
+    <text class="title">我的</text>
+  </view>
+
+  <view class="me-card">
+    <view class="me-avatar">{{initial}}</view>
+    <view class="me-main">
+      <text class="me-name">{{name}}</text>
+      <text class="me-meta">{{storeLine}}</text>
     </view>
-    <view class="stat-line"></view>
-    <view class="stat">
-      <view class="num">{{visitCount}}</view>
-      <view class="stat-label">带看</view>
+    <button class="card-btn" hover-class="card-btn-press" bindtap="onProfileAction">
+      <image class="card-btn-ic" src="/assets/menu/qrcode.png" mode="aspectFit"></image>
+      名片
+    </button>
+  </view>
+
+  <view class="me-stats">
+    <view class="ms">
+      <text class="ms-num">{{listingCount}}</text>
+      <text class="ms-label">在册房源</text>
     </view>
-    <view class="stat-line"></view>
-    <view class="stat">
-      <view class="num">{{todoCount}}</view>
-      <view class="stat-label">今日待办</view>
+    <view class="ms">
+      <text class="ms-num">{{onSaleCount}}</text>
+      <text class="ms-label">在售公盘</text>
+    </view>
+    <view class="ms">
+      <text class="ms-num">{{visitCount}}</text>
+      <text class="ms-label">累计带看</text>
     </view>
   </view>
 
-  <view class="card">
-    <view class="sec">
-      <view class="sec-bar"></view>
-      <view class="sec-title">完成热力图</view>
-      <view class="sec-more">近 8 周</view>
+  <view class="me-menu">
+    <view class="me-row" hover-class="me-row-press" bindtap="onMyListings">
+      <image class="me-ic" src="/assets/menu/home.png" mode="aspectFit"></image>
+      <text class="me-row-name">我的房源</text>
+      <text class="me-row-val">{{listingCount}} 套</text>
+      <view class="chev"></view>
     </view>
-    <view class="grid">
-      <view wx:for="{{cells}}" wx:key="k" class="cell lv{{item.level}}"></view>
+    <view class="me-row" hover-class="me-row-press" bindtap="onCustomers">
+      <image class="me-ic" src="/assets/menu/users.png" mode="aspectFit"></image>
+      <text class="me-row-name">我的客户</text>
+      <text class="me-row-val">去查看</text>
+      <view class="chev"></view>
     </view>
-    <view class="legend">
-      <text class="legend-text">少</text>
-      <view class="legend-cell lv1"></view>
-      <view class="legend-cell lv2"></view>
-      <view class="legend-cell lv3"></view>
-      <view class="legend-cell lv4"></view>
-      <text class="legend-text">多</text>
+    <view class="me-row" hover-class="me-row-press" bindtap="onFavorites">
+      <image class="me-ic" src="/assets/menu/heart.png" mode="aspectFit"></image>
+      <text class="me-row-name">我的收藏</text>
+      <text class="me-row-val">—</text>
+      <view class="chev"></view>
     </view>
-    <view class="note">待办功能在 P1 开放，这里暂时没有数据</view>
+    <view class="me-row" hover-class="me-row-press" bindtap="onSettings">
+      <image class="me-ic" src="/assets/menu/settings.png" mode="aspectFit"></image>
+      <text class="me-row-name">设置</text>
+      <view class="chev"></view>
+    </view>
+    <view class="me-row" hover-class="me-row-press" bindtap="onHelp">
+      <image class="me-ic" src="/assets/menu/help.png" mode="aspectFit"></image>
+      <text class="me-row-name">帮助与反馈</text>
+      <view class="chev"></view>
+    </view>
   </view>
 
-  <view class="card">
-    <view class="sec"><view class="sec-bar"></view><view class="sec-title">账号与设置</view></view>
-    <view class="row between entry" bindtap="onMembers">
-      <view class="entry-text">成员管理</view>
-      <view class="entry-value">店长可见 · P1<text class="chev">›</text></view>
-    </view>
-    <view class="divider"></view>
-    <view class="row between entry" bindtap="onLogin">
-      <view class="entry-text">账号与登录</view>
-      <view class="entry-value">JWT · 7 天有效<text class="chev">›</text></view>
-    </view>
-    <view class="divider"></view>
-    <view class="row between entry" bindtap="onLogout">
-      <view class="entry-text">退出登录</view>
-      <view class="entry-value">清本地 token<text class="chev">›</text></view>
-    </view>
-  </view>
-  <xiaozhi />
+  <button wx:if="{{name !== '未登录'}}" class="logout-link" bindtap="onLogout">退出登录</button>
 </view>

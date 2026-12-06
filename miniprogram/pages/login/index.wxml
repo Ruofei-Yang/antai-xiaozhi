@@ -1,37 +1,46 @@
-<view class="page login">
-  <view class="brand">
-    <view class="logo">
-      <image class="logo-mark" src="/assets/mark-white.png" mode="widthFix" />
-    </view>
-    <view class="h1">安泰小智</view>
-    <view class="brand-sub">门店房源协作 · 内容生产</view>
-  </view>
-
-  <view class="card">
-    <view class="sec"><view class="sec-bar"></view><view class="sec-title">微信登录</view></view>
-    <view class="login-desc">登录后同步门店房源与创作记录。数据保存在门店后台，换设备也能继续。</view>
-    <view class="btn btn-primary login-main" bindtap="onLogin">
-      {{loading ? '登录中…' : '微信授权登录'}}
-    </view>
-    <view class="login-note">仅限门店成员使用</view>
-  </view>
-
-  <view class="card debug">
-    <view class="row between">
-      <view class="debug-title">测试账号</view>
-      <view class="debug-tag">MOCK</view>
-    </view>
-    <view class="debug-desc">仅本地调试可见，生产环境关闭。</view>
-    <view class="accounts">
-      <view
-        wx:for="{{accounts}}"
-        wx:key="openid"
-        class="acc"
-        data-openid="{{item.openid}}"
-        bindtap="onAccount"
-      >{{item.name}}</view>
+<view class="login-page">
+  <view class="topbar">
+    <view class="mark">安</view>
+    <view class="brand">
+      <text class="brand-name">安泰小智</text>
+      <view class="brand-sep"></view>
+      <text class="brand-store">红桥 · 邵公庄店</text>
     </view>
   </view>
 
-  <view class="foot">登录即代表同意门店内部使用规范<br/>数据不对外发布，不做自动外呼</view>
+  <view class="hero">
+    <image class="hero-img" src="/assets/bg-community.jpg" mode="aspectFill"></image>
+    <view class="hero-veil"></view>
+    <view class="hero-copy">
+      <view class="eyebrow">门店房产助手</view>
+      <view class="hero-title">把门店的事，<text class="hero-line">交给小智。</text></view>
+    </view>
+  </view>
+
+  <view class="login-card">
+    <text class="login-title">登录安泰小智</text>
+
+    <view class="wechat-btn" hover-class="wechat-btn-press" bindtap="onLogin">
+      <view class="wx">
+        <view class="wx-b b1"></view>
+        <view class="wx-b b2"></view>
+        <view class="wx-eye e1"></view>
+        <view class="wx-eye e2"></view>
+        <view class="wx-eye e3"></view>
+        <view class="wx-eye e4"></view>
+      </view>
+      <text>{{loading ? '登录中…' : '微信一键登录'}}</text>
+    </view>
+
+    <view class="terms" bindtap="onToggleTerms">
+      <view class="box {{agreed ? 'on' : ''}}"></view>
+      <text class="terms-text">我已阅读并同意 <text class="terms-link">《用户协议》</text> 和 <text class="terms-link">《隐私政策》</text></text>
+    </view>
+  </view>
+
+  <view class="foot">
+    <text>仅限红桥 · 邵公庄店成员使用</text>
+    <view class="foot-dot"></view>
+    <text>遇到问题联系店长</text>
+  </view>
 </view>

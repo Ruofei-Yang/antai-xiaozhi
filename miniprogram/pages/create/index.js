@@ -1,18 +1,20 @@
 var api = require('../../utils/api.js');
+var nav = require('../../utils/nav.js');
 
 var MAX = 12;
 var STYLES = [
   { key: 'moments', label: '朋友圈' },
   { key: 'group', label: '微信群' },
-  { key: 'pro', label: '专业简介' },
+  { key: 'pro', label: '专业介绍' },
   { key: 'price', label: '突出价格' }
 ];
 
 Page({
   data: {
+    navTop: 44,
+    mode: 'copy',
     listings: [],
     checkedCount: 0,
-    max: MAX,
     styles: STYLES,
     style: 'moments',
     copyIndex: 0,
@@ -20,15 +22,20 @@ Page({
     copyText: '',
     copyLoading: false,
     posterPath: '',
-    posterCount: 0,
     posterLoading: false
   },
 
-  onShow: function () {
-    this.loadListings();
+  onLoad: function () {
+    this.setData({ navTop: nav.get().top });
   },
 
-  loadListings: function () {
+  onShow: function () {
+    var tab = this.getTabBar && this.getTabBar();
+    if (tab) tab.setData({ selected: 1 });
+    this.loadListings(true);
+  },
+
+  loadListings: function (keep) {
     var self = this;
     if (!api.token()) {
       wx.showModal({
@@ -41,27 +48,46 @@ Page({
     }
     api.get('/api/listings?page=1&size=50').then(function (data) {
       var rows = data.list || [];
+      var prev = self.data.listings || [];
+      var prevTarget = prev[self.data.copyIndex];
+      var prevChecked = prev.filter(function (x) { return x.checked; }).map(function (x) { return x.id; });
       var list = rows.map(function (v) {
+        var price = priceOf(v);
         return {
           id: v.id,
-          name: v.communityName || '未命名房源',
+          name: pickName(v),
           meta: buildMeta(v),
-          checked: false
+          price: price.value,
+          priceUnit: price.unit,
+          checked: prevChecked.indexOf(v.id) >= 0
         };
       });
+      var targetIndex = 0;
+      if (keep && prevTarget) {
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === prevTarget.id) { targetIndex = i; break; }
+        }
+      }
+      var keepCopy = keep && prevTarget && list[targetIndex] && list[targetIndex].id === prevTarget.id;
       self.setData({
         listings: list,
         copyNames: list.map(function (x) { return x.name; }),
-        checkedCount: 0
+        copyIndex: targetIndex,
+        checkedCount: list.filter(function (x) { return x.checked; }).length,
+        copyText: keepCopy ? self.data.copyText : ''
       });
     }).catch(function (err) {
       wx.showToast({ title: err.msg || '加载失败', icon: 'none' });
     });
   },
 
-  onGoListings: function () {
-    wx.switchTab({ url: '/pages/index/index' });
+  onMode: function (e) {
+    var mode = e.currentTarget.dataset.mode;
+    if (mode !== 'copy' && mode !== 'poster') return;
+    this.setData({ mode: mode });
   },
+
+  // ---------- 海报选择 ----------
 
   onToggle: function (e) {
     var i = e.currentTarget.dataset.index;
@@ -78,6 +104,31 @@ Page({
     this.setData({ checkedCount: this.data.checkedCount + (next ? 1 : -1) });
   },
 
+  onSelectAll: function () {
+    var list = this.data.listings;
+    if (!list.length) return;
+    var all = this.data.checkedCount === list.length;
+    var next = [];
+    var count = 0;
+    for (var i = 0; i < list.length; i++) {
+      var checked = !all;
+      if (checked && count >= MAX) checked = false;
+      if (checked) count++;
+      next.push({
+        id: list[i].id,
+        name: list[i].name,
+        meta: list[i].meta,
+        price: list[i].price,
+        priceUnit: list[i].priceUnit,
+        checked: checked
+      });
+    }
+    if (!all && list.length > MAX) {
+      wx.showToast({ title: '最多选 ' + MAX + ' 条', icon: 'none' });
+    }
+    this.setData({ listings: next, checkedCount: count });
+  },
+
   checkedIds: function () {
     var out = [];
     for (var i = 0; i < this.data.listings.length; i++) {
@@ -89,11 +140,11 @@ Page({
   // ---------- 文案 ----------
 
   onStyle: function (e) {
-    this.setData({ style: e.currentTarget.dataset.key });
+    this.setData({ style: e.currentTarget.dataset.key, copyText: '' });
   },
 
   onPickCopy: function (e) {
-    this.setData({ copyIndex: Number(e.detail.value) });
+    this.setData({ copyIndex: Number(e.detail.value), copyText: '' });
   },
 
   onMakeCopy: function () {
@@ -103,6 +154,7 @@ Page({
       wx.showToast({ title: '先选房源', icon: 'none' });
       return;
     }
+    if (this.data.copyLoading) return;
     var target = list[this.data.copyIndex];
     if (!target) return;
     this.setData({ copyLoading: true });
@@ -110,7 +162,11 @@ Page({
       .then(function (data) {
         var byListing = data[target.id] || data[String(target.id)] || {};
         var c = byListing[self.data.style];
-        self.setData({ copyLoading: false, copyText: c ? (c.body + lineBreak() + lineBreak() + (c.points || []).join(lineBreak())) : '' });
+        self.setData({
+          copyLoading: false,
+          copyText: c ? ((c.body || '') + lineBreak() + lineBreak() + (c.points || []).join(lineBreak())) : ''
+        });
+        if (!c) wx.showToast({ title: '没有生成内容', icon: 'none' });
       })
       .catch(function (err) {
         self.setData({ copyLoading: false });
@@ -141,6 +197,7 @@ Page({
       wx.showToast({ title: '先勾选房源', icon: 'none' });
       return;
     }
+    if (this.data.posterLoading) return;
     var self = this;
     this.setData({ posterLoading: true });
     wx.showLoading({ title: '生成中', mask: true });
@@ -153,7 +210,7 @@ Page({
         encoding: 'base64',
         success: function () {
           wx.hideLoading();
-          self.setData({ posterLoading: false, posterPath: path, posterCount: data.count });
+          self.setData({ posterLoading: false, posterPath: path });
         },
         fail: function () {
           wx.hideLoading();
@@ -198,14 +255,28 @@ function lineBreak() {
   return String.fromCharCode(10);
 }
 
+function pickName(v) {
+  var parts = [];
+  if (v.communityName) parts.push(v.communityName);
+  if (v.building) parts.push(v.building);
+  if (v.roomNo) parts.push(v.roomNo);
+  return parts.join(' ') || '未命名房源';
+}
+
 function buildMeta(v) {
   var parts = [];
-  if (v.rooms) parts.push(v.rooms + '室' + (v.halls || 0) + '厅');
   if (v.area) parts.push(v.area + '㎡');
-  if (v.dealType === '出租') {
-    if (v.rentPrice) parts.push(v.rentPrice + '元/月');
-  } else if (v.salePrice) {
-    parts.push(v.salePrice + '万');
-  }
+  if (v.rooms) parts.push(v.rooms + '室' + (v.halls || 0) + '厅');
+  var price = priceOf(v);
+  if (price.value) parts.push(price.value + price.unit);
   return parts.join(' · ');
+}
+
+function priceOf(v) {
+  if (v.dealType === '出租') {
+    if (v.rentPrice) return { value: String(v.rentPrice), unit: '元/月' };
+    return { value: '', unit: '' };
+  }
+  if (v.salePrice) return { value: String(v.salePrice), unit: '万' };
+  return { value: '', unit: '' };
 }

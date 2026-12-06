@@ -1,0 +1,108 @@
+<view class="chat" style="padding-top:{{navTop + 8}}px">
+  <view class="head">
+    <view class="back" bindtap="onBack" hover-class="back-press">
+      <view class="back-arrow"></view>
+    </view>
+    <view class="tile">智</view>
+    <view class="who">
+      <text class="who-name">小智</text>
+      <view class="who-status"><view class="dot"></view><text>在 · 门店助手</text></view>
+    </view>
+  </view>
+
+  <!-- 空对话 -->
+  <view class="welcome" wx:if="{{messages.length === 0 && !sending}}">
+    <text class="w-eyebrow">今天 · 从一句话开始</text>
+    <text class="w-title">我在。</text>
+    <text class="w-lead">房源、价格、录入，说人话就行。\n答案来自门店房源库，不编。</text>
+    <view class="prompts">
+      <view class="prompt" bindtap="onQuick" data-text="红桥 100 万上下，先帮我挑两套" hover-class="prompt-press">
+        <view class="p-ico">房</view>
+        <view class="p-txt"><text class="p-title">帮我找两套</text><text class="p-sub">红桥 100 万上下，先看两套</text></view>
+        <view class="chev"></view>
+      </view>
+      <view class="prompt" bindtap="onQuick" data-text="君隆广场 1101 现在什么价？" hover-class="prompt-press">
+        <view class="p-ico">价</view>
+        <view class="p-txt"><text class="p-title">看看这套值多少</text><text class="p-sub">君隆广场 1101 现在什么价</text></view>
+        <view class="chev"></view>
+      </view>
+      <view class="prompt" bindtap="onQuick" data-text="录入一套：万科城市之光 3栋2单元1802，3室2厅，89.5平，精装，320万" hover-class="prompt-press">
+        <view class="p-ico">录</view>
+        <view class="p-txt"><text class="p-title">录入一套房源</text><text class="p-sub">把一段房源文字交给小智</text></view>
+        <view class="chev"></view>
+      </view>
+    </view>
+    <view class="w-foot"><text>重要操作，我会先问你。拿不准的，会先跟你确认。</text></view>
+  </view>
+
+  <!-- 真实对话 -->
+  <view class="thread" wx:if="{{messages.length > 0 || sending}}">
+    <block wx:for="{{messages}}" wx:key="id" wx:for-item="m">
+      <view class="me-row" wx:if="{{m.role === 'user'}}">
+        <view class="bubble">{{m.text}}</view>
+      </view>
+
+      <view class="ai-row" wx:else>
+        <view class="ai-tile">智</view>
+        <view class="ai-body">
+          <view class="ai-name"><text class="ai-name-b">小智</text><text>刚刚</text></view>
+          <text class="ai-text">{{m.text}}</text>
+
+          <view class="house" wx:for="{{m.items}}" wx:key="id" wx:for-item="h" bindtap="onOpenHouse" data-id="{{h.id}}">
+            <view class="h-top">
+              <text class="h-name">{{h.name}}</text>
+            </view>
+            <text class="h-meta">{{h.meta}}</text>
+            <view class="h-bottom">
+              <view class="h-price"><text>{{h.priceNum}}</text><text class="h-unit">{{h.priceUnit}}</text></view>
+              <text class="h-side">查看房源</text>
+            </view>
+          </view>
+
+          <!-- 只有后端真的创建了录入任务，才显示这张卡 -->
+          <view class="action" wx:if="{{m.action === 'intake'}}">
+            <view class="a-in">
+              <text class="a-title">已经识别出来了</text>
+              <text class="a-target">去核对字段，确认后再入库。</text>
+              <view class="a-actions">
+                <view class="a-btn primary" bindtap="onGoIntake" data-taskid="{{m.taskId}}" hover-class="a-btn-press">去核对</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view class="ai-row typing-row" wx:if="{{sending}}">
+      <view class="ai-tile">智</view>
+      <view class="typing">
+        <view class="typing-dot"></view>
+        <view class="typing-dot"></view>
+        <view class="typing-dot"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部输入 -->
+  <view class="composer">
+    <view class="compose">
+      <input
+        value="{{draft}}"
+        placeholder="问房源、查价格、录一套"
+        placeholder-class="compose-ph"
+        confirm-type="send"
+        bindinput="onInput"
+        bindconfirm="onSend"
+        cursor-spacing="24"
+        disabled="{{sending}}"
+      />
+      <view class="mic-btn" bindtap="onMic">
+        <image class="mic-icon" src="/assets/icons/mic.png" mode="aspectFit"></image>
+      </view>
+      <view class="send-btn {{canSend ? 'on' : ''}}" bindtap="onSend">
+        <view class="send-arrow">↑</view>
+      </view>
+    </view>
+    <view class="safe"></view>
+  </view>
+</view>

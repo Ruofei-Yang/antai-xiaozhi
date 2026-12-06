@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="dsh-design" content="miniprogram">
+<title>方向 C · 房源橱窗</title>
+<style>
+/* dsh-fonts: noto-serif-sc | 设计台字体库（SIL OFL 1.1，免费可商用），文件在 dsh-fonts/。这段由设计台管，别手改 */
+@font-face { font-family: "Noto Serif SC"; src: url("dsh-fonts/noto-serif-sc.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+/* /dsh-fonts */
+  :root{
+    --bg:#F6F2E9;
+    --surface:#FFFDF7;
+    --surface-2:#FBF7ED;
+    --ink:#18211C;
+    --ink-2:#3D4A42;
+    --muted:#5F675F;
+    --faint:#626B60;
+    --line:#E1DACA;
+    --line-strong:#D2C7B1;
+    --forest:#1D3A2E;
+    --forest-soft:#E9EEE7;
+    --brass:#7C5E2E;
+    --brass-soft:#F1E7D2;
+    --serif:"Noto Serif SC", "Songti SC", "SimSun", serif;
+    --sans:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:13px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;}
+  .ic{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+
+  .screen{padding:44px 16px 130px;min-height:812px;}
+
+  /* ---------- 顶部 ---------- */
+  .top{height:44px;display:flex;align-items:center;justify-content:space-between;}
+  .wordmark{display:flex;align-items:baseline;gap:7px;}
+  .wordmark b{
+    font-family:var(--serif);
+    font-size:21px;font-weight:600;letter-spacing:.1em;color:var(--ink);
+  }
+  .wordmark span{
+    font-size:10px;letter-spacing:.22em;color:var(--brass);
+    padding-left:7px;border-left:1px solid var(--line-strong);
+  }
+  .top-actions{display:flex;align-items:center;gap:2px;}
+  .icon-btn{
+    width:44px;height:44px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;color:var(--ink-2);
+  }
+  .icon-btn .ic{width:18px;height:18px;}
+  .avatar{
+    width:44px;height:44px;border-radius:50%;margin-left:2px;
+    background:var(--forest);color:#F4EFE3;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:11px;font-weight:600;
+  }
+
+  /* ---------- 引言 ---------- */
+  .intro{padding:16px 0 13px;}
+  .eyebrow{font-size:10px;letter-spacing:.16em;color:var(--faint);}
+  .intro h1{
+    margin:6px 0 0;
+    font-family:var(--serif);
+    font-size:29px;font-weight:600;line-height:1.2;letter-spacing:.02em;
+    color:var(--ink);
+  }
+  .intro p{margin:5px 0 0;font-size:11px;color:var(--muted);letter-spacing:.01em;}
+  .intro p b{font-weight:600;color:var(--brass);}
+
+  /* ---------- 主推房源 ---------- */
+  .hero{
+    position:relative;border-radius:8px;overflow:hidden;
+    background:var(--forest);
+    box-shadow:inset 0 0 0 1px rgba(24,33,28,.08);
+  }
+  .hero img{
+    display:block;width:100%;height:224px;object-fit:cover;
+  }
+  .hero-shade{
+    position:absolute;left:0;right:0;bottom:0;height:62%;
+    background:linear-gradient(180deg,rgba(12,20,15,0) 0%,rgba(12,20,15,.38) 48%,rgba(10,17,13,.8) 100%);
+  }
+  .badge{
+    position:absolute;left:11px;top:11px;
+    background:var(--surface);color:var(--forest);
+    font-size:10px;font-weight:600;letter-spacing:.08em;
+    padding:4px 8px;border-radius:2px;
+  }
+  .save{
+    position:absolute;right:6px;top:6px;
+    width:44px;height:44px;border-radius:50%;
+    background:rgba(255,253,247,.94);color:var(--forest);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .save .ic{width:16px;height:16px;}
+  .save:active{transform:scale(.94);}
+  .hero-body{position:absolute;left:13px;right:13px;bottom:12px;color:#FFFDF7;}
+  .hero-loc{font-size:11px;letter-spacing:.02em;color:rgba(255,253,247,.9);}
+  .price-line{display:flex;align-items:baseline;gap:8px;margin-top:2px;}
+  .hero-price{
+    font-family:var(--serif);
+    font-size:33px;font-weight:600;line-height:1.2;letter-spacing:.01em;
+    font-variant-numeric:tabular-nums;
+  }
+  .hero-price em{font-style:normal;font-size:13px;font-family:var(--sans);font-weight:500;margin-left:2px;}
+  .hero-unit{font-size:10px;color:rgba(255,253,247,.78);letter-spacing:.02em;}
+  .hero-meta{margin-top:3px;font-size:10px;color:rgba(255,253,247,.82);letter-spacing:.02em;}
+
+  .hero-foot{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:7px 2px 0;
+  }
+  .hero-foot span{font-size:10px;color:var(--faint);}
+  .link-btn{
+    display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 2px;
+    font-size:11px;font-weight:600;color:var(--brass);letter-spacing:.02em;
+  }
+  .link-btn .ic{width:12px;height:12px;stroke-width:2;}
+
+  /* ---------- 小智提示 ---------- */
+  .hint{
+    margin-top:10px;
+    display:flex;align-items:center;gap:9px;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:7px;padding:9px 10px;
+  }
+  .hint-badge{
+    width:23px;height:23px;flex-shrink:0;border-radius:4px;
+    background:var(--forest);color:#F4EFE3;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:600;
+  }
+  .hint p{flex:1;margin:0;font-size:11px;line-height:1.55;color:var(--ink-2);}
+  .hint p b{color:var(--forest);font-weight:600;}
+  .hint button{
+    flex-shrink:0;display:inline-flex;align-items:center;justify-content:flex-end;
+    min-width:44px;min-height:44px;padding:0 6px;
+    font-size:10px;font-weight:600;color:var(--brass);
+    border-bottom:1px solid var(--brass);line-height:1.4;
+  }
+
+  /* ---------- 创作入口 ---------- */
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .tile{
+    display:flex;align-items:center;gap:9px;
+    height:58px;padding:0 10px;text-align:left;
+    background:var(--surface);border:1px solid var(--line-strong);border-radius:7px;
+    transition:background .16s ease,transform .12s ease;
+  }
+  .tile:active{transform:translateY(1px);background:var(--surface-2);}
+  .tile-ico{
+    width:30px;height:30px;flex-shrink:0;border-radius:4px;
+    background:var(--brass-soft);color:var(--forest);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .tile-ico .ic{width:16px;height:16px;}
+  .tile-txt b{display:block;font-size:13px;font-weight:600;letter-spacing:.01em;color:var(--ink);}
+  .tile-txt span{display:block;margin-top:2px;font-size:10px;color:var(--brass);letter-spacing:.02em;}
+
+  /* ---------- 更多房源 ---------- */
+  .shelf{margin-top:22px;}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px;}
+  .sec-head h2{
+    margin:0;font-family:var(--serif);
+    font-size:16px;font-weight:600;letter-spacing:.03em;color:var(--ink);
+  }
+  .sec-head span{font-size:10px;color:var(--faint);letter-spacing:.04em;}
+  .cards{
+    display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;
+    scrollbar-width:none;
+  }
+  .cards::-webkit-scrollbar{display:none;}
+  .card{
+    flex:0 0 150px;text-align:left;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:6px;padding:10px 11px 11px;
+  }
+  .card:active{background:var(--surface-2);}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .card-kind{font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--brass);}
+  .card-kind.pool{color:var(--faint);}
+  .card-name{
+    margin-top:6px;font-size:13px;font-weight:600;line-height:1.4;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .card-price{
+    margin-top:3px;
+    font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.15;
+    color:var(--forest);font-variant-numeric:tabular-nums;
+  }
+  .card-price em{font-style:normal;font-family:var(--sans);font-size:10px;font-weight:500;color:var(--muted);margin-left:1px;}
+  .card-meta{margin-top:2px;font-size:10px;color:var(--faint);white-space:nowrap;}
+
+  /* ---------- 底栏 ---------- */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--surface);border-top:1px solid var(--line);
+    padding-bottom:34px;
+  }
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);height:52px;}
+  .tab{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:var(--faint);font-size:10px;letter-spacing:.02em;
+  }
+  .tab .ic{width:20px;height:20px;stroke-width:1.6;}
+  .tab.on{color:var(--forest);font-weight:600;}
+  .tab.on::before{
+    content:"";position:absolute;top:8px;width:4px;height:4px;border-radius:50%;
+    background:var(--brass);opacity:0;
+  }
+  .tab.on .ic{stroke-width:1.9;}
+  :focus-visible{outline:2px solid var(--forest);outline-offset:2px;border-radius:4px;}
+</style>
+</head>
+<body>
+<main class="screen">
+  <header class="top">
+    <div class="wordmark"><b>安泰</b><span>小智</span></div>
+  </header>
+
+  <div class="intro">
+    <div class="eyebrow">12月4日 · 周五</div>
+    <h1>今日橱窗</h1>
+    <p><b>3 套新上</b>，按你客户的预算挑过。</p>
+  </div>
+
+  <article class="hero">
+    <img src="assets/ai-photo-hotel-03.jpg" alt="房源主卧与落地窗示意照片">
+    <div class="hero-shade"></div>
+    <span class="badge">新上 · 别墅</span>
+    <button class="save" aria-label="收藏这套房源">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-heart-outline"></use></svg>
+    </button>
+    <div class="hero-body">
+      <div class="hero-loc">远洋新干线 · 1-1-111</div>
+      <div class="price-line">
+        <span class="hero-price">320<em>万</em></span>
+        <span class="hero-unit">21,333 元/㎡</span>
+      </div>
+      <div class="hero-meta">150㎡ · 3室2厅 · 南北 · 精装 · 带院子</div>
+    </div>
+  </article>
+
+  <div class="hero-foot">
+    <span>带看 1 次 · 5 张照片 · 12月2日更新</span>
+    <button class="link-btn">看详情
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-arrow-right-outline"></use></svg>
+    </button>
+  </div>
+
+  <aside class="hint">
+    <span class="hint-badge">智</span>
+    <p><b>照片偏少。</b>玄关和厨房还是空的，今天顺路补拍？文案我先写好了。</p>
+    <button>去处理</button>
+  </aside>
+
+  <div class="actions">
+    <button class="tile">
+      <span class="tile-ico"><svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-message-outline"></use></svg></span>
+      <span class="tile-txt"><b>配图文案</b><span>3 种文风</span></span>
+    </button>
+    <button class="tile">
+      <span class="tile-ico"><svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-photo-outline"></use></svg></span>
+      <span class="tile-txt"><b>批量海报</b><span>已选 3 套</span></span>
+    </button>
+  </div>
+
+  <section class="shelf">
+    <div class="sec-head">
+      <h2>更多房源</h2>
+      <span>全部 36 套</span>
+    </div>
+    <div class="cards">
+      <button class="card">
+        <div class="card-top"><span class="card-kind">公盘 · 满五唯一</span></div>
+        <div class="card-name">仁爱花园 55号 903</div>
+        <div class="card-price">118<em>万</em></div>
+        <div class="card-meta">46.5㎡ · 1室1厅 · 9/10层</div>
+      </button>
+      <button class="card">
+        <div class="card-top"><span class="card-kind">公盘 · 南向</span></div>
+        <div class="card-name">君隆广场 1101</div>
+        <div class="card-price">96<em>万</em></div>
+        <div class="card-meta">43㎡ · 1室1厅 · 11/32层</div>
+      </button>
+      <button class="card">
+        <div class="card-top"><span class="card-kind pool">淘宝池 · 带看 1</span></div>
+        <div class="card-name">万科城市之光 1802</div>
+        <div class="card-price">268<em>万</em></div>
+        <div class="card-meta">89.5㎡ · 3室2厅 · 18/26层</div>
+      </button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="主导航">
+  <div class="tabs">
+    <button class="tab on" aria-current="page">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-home-outline"></use></svg>房源
+    </button>
+    <button class="tab">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-palette-outline"></use></svg>创作
+    </button>
+    <button class="tab">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-users-outline"></use></svg>客户
+    </button>
+    <button class="tab">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-user-outline"></use></svg>个人
+    </button>
+  </div>
+</nav>
+</body>
+</html>

@@ -1,29 +1,86 @@
-<view class="page">
-  <view class="head">
-    <view class="h1">客户</view>
-    <view class="head-sub">需求、档案与跟进，一次理清</view>
-  </view>
+<view class="screen">
+  <image class="bg" src="/assets/bg-community.jpg" mode="aspectFill"></image>
+  <view class="bg-veil"></view>
 
-  <view class="card">
-    <view class="row between">
-      <view class="intro-title">客户模块</view>
-      <view class="pill">P1 · 规划中</view>
-    </view>
-    <view class="intro-text">按需求规格，客户能力排在 P0 之后。先把「录房源 → 出文案」跑通，再挂客户档案。</view>
-    <view class="intro-foot">
-      <view class="live-dot"></view>
-      <text>当前可用：房源池 / 录入 / 创作</text>
-    </view>
-  </view>
-
-  <view class="card">
-    <view class="sec"><view class="sec-bar"></view><view class="sec-title">计划中的能力</view></view>
-    <view wx:for="{{planned}}" wx:key="no" class="plan {{index === 0 ? 'first' : ''}}">
-      <view class="plan-no">{{item.no}}</view>
-      <view class="grow">
-        <view class="plan-title">{{item.title}}</view>
-        <view class="plan-desc">{{item.desc}}</view>
+  <view class="nav" style="padding-top:{{navTop}}px">
+    <view class="nav-inner">
+      <view class="brand">
+        <view class="mark">安</view>
+        <text class="brand-name">安泰小智</text>
+        <view class="brand-sep"></view>
+        <text class="store">红桥 · 邵公庄店</text>
       </view>
     </view>
   </view>
+
+  <view class="title-row">
+    <text class="title">客户</text>
+    <button class="add-btn" hover-class="add-press" bindtap="onAddCustomer">
+      <view class="plus"></view>新增
+    </button>
+  </view>
+
+  <view class="pulse">
+    <view class="pm">
+      <text class="pm-num">{{stats.total}}</text>
+      <text class="pm-label">在跟客户</text>
+    </view>
+    <view class="pm red">
+      <text class="pm-num">{{stats.due}}</text>
+      <text class="pm-label">今日要联系</text>
+    </view>
+    <view class="pm">
+      <text class="pm-num">{{stats.week}}</text>
+      <text class="pm-label">本周带看</text>
+    </view>
+  </view>
+
+  <view class="seg-tabs">
+    <view
+      class="seg-tab {{activeFilter === 'all' ? 'on' : ''}}"
+      data-filter="all"
+      bindtap="onFilter"
+    >全部</view>
+    <view
+      class="seg-tab {{activeFilter === 'pending' ? 'on' : ''}}"
+      data-filter="pending"
+      bindtap="onFilter"
+    >待跟进</view>
+    <view
+      class="seg-tab {{activeFilter === 'visited' ? 'on' : ''}}"
+      data-filter="visited"
+      bindtap="onFilter"
+    >已带看</view>
+  </view>
+
+  <view class="cust-alert" hover-class="cust-alert-press" bindtap="onAlert">
+    <view class="alert-dot"></view>
+    <text class="cust-alert-text">今天要联系 {{stats.due}} 位客户</text>
+    <view class="chev"></view>
+  </view>
+
+  <view class="cust-list">
+    <view
+      wx:for="{{filtered}}"
+      wx:key="id"
+      class="cust {{item.state}}"
+      hover-class="cust-press"
+      bindtap="onCustomer"
+      data-id="{{item.id}}"
+    >
+      <view class="cust-avatar">{{item.initial}}</view>
+      <view class="cust-main">
+        <view class="cust-top">
+          <text class="cust-name">{{item.name}}</text>
+          <text class="tag">{{item.tag}}</text>
+          <text class="cust-time">{{item.time}}</text>
+        </view>
+        <text class="cust-line">{{item.line}}</text>
+        <text class="cust-next">{{item.next}}</text>
+      </view>
+      <view class="chev cust-chev"></view>
+    </view>
+  </view>
+
+  <text class="demo-note">演示数据 · 客户接口未接入，新增和客户档案暂不写入服务器</text>
 </view>

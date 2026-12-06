@@ -1,79 +1,129 @@
-<view class="page">
-  <view class="head">
-    <view class="h1">创作</view>
-    <view class="head-sub">选房源、出文案、做海报</view>
-  </view>
+<view class="screen">
+  <image class="bg" src="/assets/bg-community.jpg" mode="aspectFill"></image>
+  <view class="bg-veil"></view>
 
-  <view wx:if="{{listings.length === 0}}" class="empty">
-    <view class="empty-rule"></view>
-    <view class="empty-title">还没有房源</view>
-    <view class="empty-sub">先去录入一条再来创作</view>
-    <view class="btn btn-ghost btn-sm empty-btn" bindtap="onGoListings">去房源池</view>
-  </view>
-
-  <block wx:else>
-    <!-- 文案 -->
-    <view class="card">
-      <view class="sec">
-        <view class="sec-bar"></view>
-        <view class="sec-title">房源文案</view>
-        <view class="sec-more">{{styles.length}} 种文风</view>
+  <view class="nav" style="padding-top:{{navTop}}px">
+    <view class="nav-inner">
+      <view class="brand">
+        <view class="mark">安</view>
+        <text class="brand-name">安泰小智</text>
+        <view class="brand-sep"></view>
+        <text class="store">红桥 · 邵公庄店</text>
       </view>
+    </view>
+  </view>
 
-      <picker mode="selector" range="{{copyNames}}" value="{{copyIndex}}" bindchange="onPickCopy">
-        <view class="picker-row">
-          <view class="picker-label">房源</view>
-          <view class="grow picker-text">{{copyNames[copyIndex] || '请选择房源'}}</view>
-          <text class="chev">›</text>
+  <view class="title-row">
+    <text class="title">创作</text>
+  </view>
+
+  <view class="mode-row">
+    <view class="mode {{mode === 'copy' ? 'on' : ''}}" data-mode="copy" bindtap="onMode" hover-class="mode-press">
+      <image class="mode-ic" src="/assets/icons/message-{{mode === 'copy' ? 'white' : 'muted'}}.png" mode="aspectFit"></image>
+      <text>生成文案</text>
+    </view>
+    <view class="mode {{mode === 'poster' ? 'on' : ''}}" data-mode="poster" bindtap="onMode" hover-class="mode-press">
+      <image class="mode-ic" src="/assets/icons/photo-{{mode === 'poster' ? 'white' : 'muted'}}.png" mode="aspectFit"></image>
+      <text>房源海报</text>
+    </view>
+  </view>
+
+  <block wx:if="{{mode === 'copy'}}">
+    <picker range="{{copyNames}}" value="{{copyIndex}}" bindchange="onPickCopy">
+      <view class="pick-card">
+        <view class="pick-icon">
+          <image class="pick-icon-img" src="/assets/tab/at-home-on.png" mode="aspectFit"></image>
         </view>
-      </picker>
+        <view class="pick-main">
+          <text class="pick-name">{{copyNames[copyIndex] || '还没有房源'}}</text>
+          <text class="pick-meta">{{listings.length ? listings[copyIndex].meta : '先录一套房源再生成'}}</text>
+        </view>
+        <view class="swap">换</view>
+      </view>
+    </picker>
 
-      <view class="seg">
+    <view class="style-row">
+      <text class="style-label">风格</text>
+      <view class="chips">
         <view
           wx:for="{{styles}}"
           wx:key="key"
-          class="seg-item {{style === item.key ? 'on' : ''}}"
+          class="chip {{style === item.key ? 'on' : ''}}"
           data-key="{{item.key}}"
           bindtap="onStyle"
+          hover-class="chip-press"
         >{{item.label}}</view>
       </view>
-
-      <view class="btn btn-primary make" bindtap="onMakeCopy">{{copyLoading ? '生成中…' : '生成文案'}}</view>
-
-      <textarea wx:if="{{copyText}}" class="editor" value="{{copyText}}" auto-height maxlength="800" bindinput="onEditCopy" />
-
-      <view wx:if="{{copyText}}" class="btn btn-ghost btn-sm copy-btn" bindtap="onCopyText">复制文案</view>
     </view>
 
-    <!-- 海报 -->
-    <view class="card">
-      <view class="sec">
-        <view class="sec-bar"></view>
-        <view class="sec-title">房源海报</view>
-        <view class="sec-more">已选 {{checkedCount}} / {{max}}</view>
+    <view wx:if="{{copyText}}" class="output">
+      <view class="jelly-waves"></view>
+      <view class="out-head">
+        <text class="out-label">文案预览</text>
+        <view class="out-actions">
+          <view class="out-link" bindtap="onMakeCopy">{{copyLoading ? '生成中…' : '换一条'}}</view>
+          <view class="copy-btn" hover-class="copy-press" bindtap="onCopyText">
+            <image class="copy-ic" src="/assets/icons/copy-red.png" mode="aspectFit"></image>
+            复制
+          </view>
+        </view>
       </view>
+      <textarea
+        class="out-text"
+        value="{{copyText}}"
+        auto-height
+        maxlength="800"
+        bindinput="onEditCopy"
+        show-confirm-bar="{{false}}"
+      ></textarea>
+      <text class="out-note">发布前请核对面积、价格和房屋状态。</text>
+    </view>
+
+    <view wx:else class="output-empty">
+      <text class="output-empty-title">选好房源和风格</text>
+      <text class="output-empty-sub">点下面生成，生成后可以直接改，再复制。</text>
+      <button class="output-empty-btn" bindtap="onMakeCopy">{{copyLoading ? '生成中…' : '生成文案'}}</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="poster-card">
+      <view class="poster-head">
+        <view class="poster-head-left">
+          <text class="poster-title">选择房源</text>
+          <text class="poster-sub">已选 {{checkedCount}} 套</text>
+        </view>
+        <view class="sel-all" bindtap="onSelectAll">{{checkedCount === listings.length && listings.length ? '清空' : '全选'}}</view>
+      </view>
+
+      <view wx:if="{{listings.length === 0}}" class="poster-empty">还没有房源，先去房源池录一条。</view>
 
       <view
         wx:for="{{listings}}"
         wx:key="id"
-        class="row-item {{item.checked ? 'on' : ''}}"
+        class="pick-row {{item.checked ? 'on' : ''}}"
         data-index="{{index}}"
         bindtap="onToggle"
       >
-        <view class="tick">{{item.checked ? '✓' : ''}}</view>
-        <view class="grow">
-          <view class="item-name">{{item.name}}</view>
-          <view class="item-meta">{{item.meta}}</view>
+        <view class="pick-info">
+          <text class="pick-row-name">{{item.name}}</text>
+          <text class="pick-row-meta">{{item.meta}}</text>
         </view>
+        <view class="pi-price">
+          <text class="pi-num">{{item.price || '—'}}</text>
+          <text wx:if="{{item.price}}" class="pi-unit">{{item.priceUnit}}</text>
+        </view>
+        <view class="pick-check {{item.checked ? 'on' : ''}}"></view>
       </view>
 
-      <view class="btn btn-primary make" bindtap="onMakePoster">{{posterLoading ? '生成中…' : '生成海报'}}</view>
-
-      <block wx:if="{{posterPath}}">
-        <image class="poster-img" src="{{posterPath}}" mode="widthFix" bindtap="onPreview" />
-        <view class="btn btn-ghost btn-sm save-btn" bindtap="onSavePoster">保存到相册（{{posterCount}} 套）</view>
-      </block>
+      <view class="poster-foot">
+        <button class="poster-btn {{checkedCount === 0 ? 'disabled' : ''}}" disabled="{{checkedCount === 0}}" bindtap="onMakePoster">{{posterLoading ? '生成中…' : '生成 ' + checkedCount + ' 张海报'}}</button>
+      </view>
     </view>
+
+    <block wx:if="{{posterPath}}">
+      <image class="poster-img" src="{{posterPath}}" mode="widthFix" bindtap="onPreview"></image>
+      <button class="save-btn" bindtap="onSavePoster">保存到相册</button>
+    </block>
   </block>
-  <xiaozhi />
 </view>

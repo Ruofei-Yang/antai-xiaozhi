@@ -107,12 +107,14 @@ public class MyBatisListingRepository implements ListingRepository {
         l.setRentPrice(vo.rentPrice());
         l.setUnitPrice(vo.unitPrice());
         l.setRemark(vo.remark());
+        // 去重键在这里统一生成，避免 service/脚本各拼一套格式导致查重失效
         l.setDedupeKey(ListingKey.of(vo.communityName(), vo.building(), vo.unit(), vo.roomNo()));
         l.setCreatedBy(memberId);
         l.setUpdatedBy(memberId);
 
         listingMapper.insert(l);
         bindTags(l.getId(), vo.tagNames());
+        // 插入后再查一次：id、created_at、标签、带看统计都以数据库为准
         return findById(l.getId()).orElseThrow();
     }
 
@@ -162,6 +164,7 @@ public class MyBatisListingRepository implements ListingRepository {
 
     /** 小区字典：先查后插；并发插入撞唯一键时重查，避免整个入库失败。 */
     private Long ensureCommunity(String district, String area, String name) {
+        // 空区/片区统一成空串（不是 null），唯一索引才能稳定命中
         String d = district == null ? "" : district.trim();
         String a = area == null ? "" : area.trim();
         String n = name.trim();

@@ -11,7 +11,10 @@
   </view>
 
   <view class="panel {{open ? 'show' : ''}}">
-    <view class="panel-title">小智</view>
+    <view class="panel-title">
+      <text>小智</text>
+      <view class="panel-close" catchtap="toggle">×</view>
+    </view>
     <textarea
       class="panel-input"
       value="{{text}}"
@@ -37,7 +40,7 @@
     >{{recording ? '松手结束' : '按住说话'}}</view>
   </view>
 
-  <view class="ball {{open ? 'open' : ''}}" bindtap="toggle">
+  <view wx:if="{{!hiddenBall}}" class="ball {{open ? 'open' : ''}}" bindtap="toggle">
     <view class="ball-txt">{{loading ? '…' : '智'}}</view>
   </view>
 </view>

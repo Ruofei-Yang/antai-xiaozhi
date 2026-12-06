@@ -1,4 +1,5 @@
 {
-  "navigationBarTitleText": "客户",
+  "navigationStyle": "custom",
+  "backgroundColor": "#F7F1E9",
   "usingComponents": {}
 }

@@ -1,5 +1,6 @@
 {
-  "navigationBarTitleText": "房源池",
+  "navigationStyle": "custom",
+  "backgroundColor": "#F7F1E9",
   "usingComponents": {
     "xiaozhi": "/components/xiaozhi/index"
   }

@@ -1,50 +1,75 @@
 .loc {
-  font-size: 34rpx; font-weight: 600; line-height: 1.45;
-  flex: 1; margin-right: 16rpx; color: var(--ink);
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  flex: 1;
+  margin-right: 16rpx;
+  color: var(--ink);
+  letter-spacing: -0.02em;
 }
 
 .pricebox {
-  margin-top: 24rpx; padding: 24rpx;
+  margin-top: 24rpx;
+  padding: 26rpx;
   background: var(--blue-soft);
-  border: 1rpx solid #DCE8FF;
-  border-radius: 14rpx;
+  border: none;
+  border-radius: 20rpx;
 }
-.price-label { font-size: 22rpx; color: #55719F; }
-.price-row { margin-top: 6rpx; }
-.price.big { font-size: 56rpx; font-weight: 600; color: var(--blue-deep); }
-.price-meta { font-size: 23rpx; color: #55719F; }
+.price-label { font-size: 21rpx; color: var(--muted); letter-spacing: 0.02em; }
+.price-row { margin-top: 8rpx; }
+.price.big { font-size: 56rpx; font-weight: 700; color: var(--blue-deep); letter-spacing: -0.03em; }
+.price-meta { font-size: 22rpx; color: var(--muted); }
 
 .source {
-  color: var(--faint); font-size: 23rpx;
+  color: var(--faint);
+  font-size: 22rpx;
   margin-top: 20rpx;
 }
 
-.grid { display: flex; flex-wrap: wrap; }
+.grid { display: flex; flex-wrap: wrap; justify-content: space-between; }
 .cell {
-  width: 50%; box-sizing: border-box;
-  padding: 18rpx 16rpx 18rpx 0;
-  border-top: 1rpx solid var(--line);
+  width: calc(50% - 6rpx);
+  box-sizing: border-box;
+  margin-bottom: 12rpx;
+  padding: 18rpx 20rpx;
+  background: var(--surface-2);
+  border: none;
+  border-radius: 16rpx;
 }
-.cell:nth-child(-n+2) { border-top: none; }
-.cell-label { color: var(--faint); font-size: 23rpx; }
+.cell-label { color: var(--muted); font-size: 22rpx; }
 .cell-value {
-  font-size: 29rpx; font-weight: 500; color: var(--ink);
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--ink);
   margin-top: 6rpx;
+  line-height: 1.45;
 }
 
 .line {
-  display: flex; align-items: flex-start;
-  font-size: 27rpx; color: var(--ink-2);
-  margin-top: 16rpx; line-height: 1.7;
+  display: flex;
+  align-items: flex-start;
+  font-size: 27rpx;
+  color: var(--ink-2);
+  margin-top: 16rpx;
+  line-height: 1.7;
 }
 .dot {
-  width: 6rpx; height: 6rpx; border-radius: 3rpx;
-  background: var(--blue); margin: 15rpx 14rpx 0 0; flex-shrink: 0;
+  width: 6rpx;
+  height: 6rpx;
+  border-radius: 50%;
+  background: var(--blue);
+  margin: 15rpx 14rpx 0 0;
+  flex-shrink: 0;
 }
 
 .card .btn-sm { margin-top: 24rpx; }
 .actions { margin-top: 30rpx; }
 .danger {
-  text-align: center; color: var(--red); font-size: 26rpx;
-  margin-top: 30rpx; padding: 18rpx;
+  text-align: center;
+  color: var(--red);
+  font-size: 25rpx;
+  margin-top: 24rpx;
+  padding: 20rpx;
+  background: var(--red-soft);
+  border-radius: 16rpx;
 }

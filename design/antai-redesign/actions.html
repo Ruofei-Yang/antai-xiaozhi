@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="dsh-design" content="web">
+<title>操作确认卡 · 组件样张</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--sans);font-size:14px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{padding:58px 14px 30px;}
+  .eyebrow{
+    display:flex;align-items:center;gap:7px;
+    font-size:11px;font-weight:700;color:var(--red);letter-spacing:.12em;
+  }
+  .eyebrow::before{content:"";width:16px;height:2px;border-radius:2px;background:var(--red);}
+  h1{
+    margin:6px 0 3px;font-family:var(--serif);
+    font-size:31px;font-weight:700;line-height:1.25;letter-spacing:-.02em;
+  }
+  .lead{margin:0;font-size:13px;color:var(--muted);line-height:1.7;}
+  .lead b{color:var(--ink-2);font-weight:600;}
+  .legend{
+    display:flex;flex-wrap:wrap;gap:5px 12px;margin:12px 0 16px;
+    padding:9px 11px;border:1px solid var(--line);border-radius:9px;
+    background:rgba(255,255,255,.55);
+    font-size:11px;color:var(--muted);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .legend i{width:5px;height:5px;border-radius:50%;background:var(--red);flex-shrink:0;}
+  .cards{display:flex;flex-direction:column;gap:10px;}
+
+  /* 所有操作卡共用这一套 */
+  .action{
+    position:relative;overflow:hidden;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow-card);
+  }
+  .action::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red);}
+  .a-in{padding:15px 14px 14px 17px;}
+  .a-title{font-family:var(--serif);font-size:20px;font-weight:700;line-height:1.3;margin:0;}
+  .a-target{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2);}
+  .a-target.multi{font-size:13px;line-height:1.65;color:var(--muted);}
+  .a-actions{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-top:14px;}
+  .a-btn{
+    display:flex;align-items:center;justify-content:center;
+    height:44px;border-radius:10px;border:0;background:transparent;
+    font:inherit;font-size:13px;font-weight:600;letter-spacing:.01em;
+    text-decoration:none;cursor:pointer;
+    transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .a-btn.ghost{border:1px solid var(--line-strong);color:var(--ink-2);background:var(--surface);}
+  .a-btn.primary{background:var(--red);color:#FFF7F3;box-shadow:0 3px 0 var(--red-deep);}
+  .a-btn:active{transform:translateY(2px);}
+  .a-btn.primary:active{box-shadow:0 1px 0 var(--red-deep);}
+  .note{
+    display:flex;align-items:flex-start;gap:7px;margin-top:16px;
+    font-size:11px;line-height:1.7;color:var(--faint);
+  }
+  .note i{width:3px;flex-shrink:0;height:14px;margin-top:3px;border-radius:2px;background:var(--red);}
+  .note b{color:var(--ink-2);font-weight:600;}
+  @media (max-width:360px){.wrap{padding-left:12px;padding-right:12px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">组件规范 · 操作确认</div>
+  <h1>同一张卡。</h1>
+  <p class="lead">操作名 + 对象 + 两个按钮。<b>只有字段变，卡不变。</b><br>没有开场白，没有解释段，没有状态图。</p>
+
+  <div class="legend">
+    <span><i></i>标题：动作 + 新值</span>
+    <span><i></i>对象：房源 / 客户 / 批次</span>
+    <span><i></i>按钮：取消 + 确认</span>
+  </div>
+
+  <div class="cards">
+    <section class="action" aria-label="修改房源状态">
+      <div class="a-in">
+        <h2 class="a-title">改成公盘</h2>
+        <p class="a-target">君隆广场 11 号楼 1101</p>
+        <div class="a-actions">
+          <button class="a-btn ghost" type="button">先不改</button>
+          <button class="a-btn primary" type="button">确认修改</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="action" aria-label="修改价格">
+      <div class="a-in">
+        <h2 class="a-title">改成 108 万</h2>
+        <p class="a-target">仁爱花园 55 号 903</p>
+        <div class="a-actions">
+          <button class="a-btn ghost" type="button">先不改</button>
+          <button class="a-btn primary" type="button">确认修改</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="action" aria-label="记录带看">
+      <div class="a-in">
+        <h2 class="a-title">记一次带看</h2>
+        <p class="a-target">仁爱花园 55 号 903 · 今天 14:30</p>
+        <div class="a-actions">
+          <button class="a-btn ghost" type="button">先不记</button>
+          <button class="a-btn primary" type="button">确认记录</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="action" aria-label="发送朋友圈">
+      <div class="a-in">
+        <h2 class="a-title">发朋友圈</h2>
+        <p class="a-target">仁爱花园 55 号 903 · 亲切版</p>
+        <div class="a-actions">
+          <button class="a-btn ghost" type="button">先不发</button>
+          <button class="a-btn primary" type="button">确认发送</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="action" aria-label="删除房源">
+      <div class="a-in">
+        <h2 class="a-title">删除房源</h2>
+        <p class="a-target">远洋新干线 1-1-111</p>
+        <div class="a-actions">
+          <button class="a-btn ghost" type="button">先不删</button>
+          <button class="a-btn primary" type="button">确认删除</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="action" aria-label="批量修改状态">
+      <div class="a-in">
+        <h2 class="a-title">3 套改成公盘</h2>
+        <p class="a-target multi">君隆广场 1101、仁爱花园 903、万科城市之光 1802</p>
+        <div class="a-actions">
+          <button class="a-btn ghost" type="button">先不改</button>
+          <button class="a-btn primary" type="button">确认修改</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p class="note"><i></i><span><b>AI 不生成卡片内容。</b>后端只给动作、对象、参数，前端按这张模板渲染；超长自动截断/换行，按钮永远两个。</span></p>
+</div>
+</body>
+</html>

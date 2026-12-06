@@ -1,4 +1,5 @@
 var api = require('../../utils/api.js');
+var nav = require('../../utils/nav.js');
 
 var DECORATIONS = ['毛坯', '简装', '精装', '豪装', '其他'];
 
@@ -12,10 +13,13 @@ function isLink(s) {
 
 Page({
   data: {
+    navTop: 44,
     text: '',
     draft: null,
     warnings: [],
     matched: [],
+    matchedText: '',
+    resultMeta: '',
     parsed: false,
     loading: false,
     sourceHint: '',
@@ -28,6 +32,7 @@ Page({
 
   onLoad: function (query) {
     var self = this;
+    this.setData({ navTop: nav.get().top });
     if (query && query.taskId) {
       this.loadTask(query.taskId);
     }
@@ -93,9 +98,12 @@ Page({
   onVoiceStart: function () {
     if (this.data.recording) return;
     var self = this;
+    this._pressing = true;
     wx.authorize({
       scope: 'scope.record',
       success: function () {
+        // 用户可能授权弹窗还没关就松手了，这时不要再开始录音。
+        if (!self._pressing) return;
         self.setData({ recording: true });
         self.recorder.start({
           duration: 60000,
@@ -106,6 +114,7 @@ Page({
         });
       },
       fail: function () {
+        self._pressing = false;
         wx.showModal({
           title: '需要麦克风权限',
           content: '请在设置里允许录音',
@@ -117,6 +126,7 @@ Page({
   },
 
   onVoiceEnd: function () {
+    this._pressing = false;
     if (!this.data.recording) return;
     this.setData({ recording: false });
     this.recorder.stop();
@@ -214,12 +224,20 @@ Page({
       dedupeHint = '同小区还有 ' + res.dedupe.candidates.length + ' 条，注意别录重';
     }
 
+    var loc = [d.communityName, d.building, d.unit, d.roomNo].filter(function (x) { return x; }).join('');
+    var areaText = d.area ? d.area + '㎡' : '';
+    var priceText = d.salePrice ? d.salePrice + '万' : (d.rentPrice ? d.rentPrice + '元/月' : '');
+    var resultMeta = [loc, areaText, priceText].filter(function (x) { return x; }).join(' · ');
+    var matchedText = (res.matched || []).join(' · ');
+
     this.setData({
       parsed: true,
       sourceHint: isLinkInput && res.sourceUrl ? ('来源链接：' + res.sourceUrl) : '',
       dedupeHint: dedupeHint,
       warnings: res.warnings || [],
       matched: res.matched || [],
+      matchedText: matchedText,
+      resultMeta: resultMeta,
       decorIndex: idx,
       draft: {
         dealType: d.dealType || '出售',
@@ -290,6 +308,7 @@ Page({
     }
 
     var self = this;
+    this.setData({ loading: true });
     wx.showLoading({ title: '入库中' });
     api.post('/api/listings', {
       reqId: uuid(),
@@ -315,10 +334,12 @@ Page({
       }
     }).then(function () {
       wx.hideLoading();
+      self.setData({ loading: false });
       wx.showToast({ title: '已入库', icon: 'success' });
       setTimeout(function () { wx.navigateBack(); }, 600);
     }).catch(function (err) {
       wx.hideLoading();
+      self.setData({ loading: false });
       if (err.code === 4001) {
         var id = err.data ? err.data.id : null;
         wx.showModal({
@@ -344,6 +365,31 @@ Page({
       }
       wx.showModal({ title: '入库失败', content: err.msg, showCancel: false });
     });
+  },
+
+  onBack: function () {
+    var pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack();
+    } else {
+      wx.switchTab({ url: '/pages/index/index' });
+    }
+  },
+
+  onRepaste: function () {
+    this.setData({
+      parsed: false,
+      text: '',
+      draft: null,
+      warnings: [],
+      matched: [],
+      matchedText: '',
+      resultMeta: '',
+      sourceHint: '',
+      dedupeHint: '',
+      decorIndex: -1
+    });
+    wx.pageScrollTo({ scrollTop: 0, duration: 160 });
   },
 
   onCancel: function () {

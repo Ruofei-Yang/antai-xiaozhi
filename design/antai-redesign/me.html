@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="dsh-design" content="miniprogram">
+<title>安泰小智 · 个人</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .screen{padding:44px 14px 124px;min-height:812px;}
+
+  .topbar{height:44px;display:flex;align-items:center;}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0;}
+  .brand-tile{
+    width:27px;height:27px;border-radius:7px;flex-shrink:0;
+    background:var(--red);color:#FFF7F3;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:15px;font-weight:700;line-height:1;
+    box-shadow:0 2px 0 var(--red-deep),0 5px 10px -6px rgba(138,11,22,.55);
+  }
+  .brand-name{font-size:13px;font-weight:700;letter-spacing:.07em;white-space:nowrap;}
+  .store{
+    font-size:12px;color:var(--muted);white-space:nowrap;
+    padding-left:9px;border-left:1px solid var(--line-strong);
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .title-row{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .title-row h1{margin:0;font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.15;letter-spacing:.02em;}
+
+  .panel{
+    background:linear-gradient(180deg,#FFFFFF 0%,#FFFBF7 100%);
+    border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow-card);
+  }
+
+  .me-card{margin-top:28px;padding:16px;display:flex;align-items:center;gap:13px;}
+  .avatar{
+    width:56px;height:56px;border-radius:50%;flex-shrink:0;
+    background:var(--red);color:#FFF7F3;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:23px;font-weight:700;
+    box-shadow:0 2px 0 var(--red-deep),0 8px 16px -10px rgba(138,11,22,.6);
+  }
+  .me-main{flex:1;min-width:0;}
+  .me-name{display:block;font-family:var(--serif);font-size:23px;font-weight:700;line-height:1.25;letter-spacing:.02em;}
+  .me-meta{display:block;margin-top:3px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .card-btn{
+    min-height:44px;padding:0 10px;flex-shrink:0;
+    display:flex;align-items:center;gap:4px;
+    border:1px solid var(--line-strong);border-radius:10px;background:#FFFDFB;
+    color:var(--red);font-size:12px;font-weight:600;
+  }
+  .card-btn .ic{width:15px;height:15px;stroke-width:1.8;}
+  .card-btn:active{transform:scale(.95);}
+
+  .stats{margin-top:12px;padding:12px 4px;display:flex;align-items:center;}
+  .st{flex:1;padding:0 14px;min-width:0;}
+  .st:first-child{padding-left:16px;}
+  .st + .st{border-left:1px solid var(--line);}
+  .st b{display:block;font-size:22px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;}
+  .st span{display:block;margin-top:2px;font-size:12px;color:var(--muted);white-space:nowrap;}
+
+  .menu{margin-top:12px;overflow:hidden;}
+  .menu-row{
+    width:100%;min-height:54px;padding:0 14px;
+    display:flex;align-items:center;gap:11px;text-align:left;
+    border-bottom:1px solid var(--line);
+    transition:background .16s;
+  }
+  .menu-row:last-child{border-bottom:0;}
+  .menu-row:active{background:var(--red-tint);}
+  .menu-row .ic{width:18px;height:18px;flex-shrink:0;color:var(--ink-2);stroke-width:1.8;}
+  .menu-row b{font-size:14px;font-weight:500;flex:1;min-width:0;}
+  .menu-row span{font-size:12px;color:var(--faint);white-space:nowrap;}
+  .menu-row .chev{width:15px;height:15px;color:var(--line-strong);stroke-width:2.2;}
+
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--surface);border-top:1px solid var(--line);
+    padding-bottom:34px;
+    box-shadow:0 -10px 24px -20px rgba(74,32,22,.4);
+  }
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);height:52px;}
+  .tab{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:var(--faint);font-size:12px;text-decoration:none;
+  }
+  .tab .ic{width:21px;height:21px;stroke-width:1.7;}
+  .tab.on{color:var(--red);font-weight:600;}
+  .tab.on .ic{stroke-width:2;}
+  .tab.pop .ic{animation:tabPop .34s var(--ease);}
+  .tab.on::before{
+    content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:24px;height:2px;background:var(--red);border-radius:0 0 3px 3px;
+  }
+</style>
+</head>
+<body>
+<div class="bg-photo" aria-hidden="true"></div>
+<main class="screen">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tile" aria-hidden="true">安</span>
+      <span class="brand-name">安泰小智</span>
+      <span class="store">红桥 · 邵公庄店</span>
+    </div>
+  </header>
+
+  <div class="title-row">
+    <h1>我的</h1>
+  </div>
+
+  <section class="panel me-card" data-rise>
+    <span class="avatar" aria-hidden="true">张</span>
+    <div class="me-main">
+      <span class="me-name">张三</span>
+      <span class="me-meta">红桥 · 邵公庄店 · 经纪人</span>
+    </div>
+    <button class="card-btn" aria-label="我的名片">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-qrcode-outline"></use></svg>名片
+    </button>
+  </section>
+
+  <section class="panel stats" data-rise aria-label="我的数据">
+    <div class="st"><b>36</b><span>在册房源</span></div>
+    <div class="st"><b>28</b><span>在售公盘</span></div>
+    <div class="st"><b>12</b><span>在跟客户</span></div>
+  </section>
+
+  <nav class="panel menu" aria-label="我的功能">
+    <button class="menu-row">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-home-outline"></use></svg>
+      <b>我的房源</b><span>36 套</span>
+      <svg class="ic chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </button>
+    <button class="menu-row">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-users-outline"></use></svg>
+      <b>我的客户</b><span>12 位</span>
+      <svg class="ic chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </button>
+    <button class="menu-row">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-heart-outline"></use></svg>
+      <b>我的收藏</b><span>8 套</span>
+      <svg class="ic chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </button>
+    <button class="menu-row">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-settings-outline"></use></svg>
+      <b>设置</b>
+      <svg class="ic chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </button>
+    <button class="menu-row">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-help-outline"></use></svg>
+      <b>帮助与反馈</b>
+      <svg class="ic chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </button>
+  </nav>
+</main>
+
+<nav class="tabbar" aria-label="主导航">
+  <div class="tabs">
+    <a class="tab" href="home.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-home-outline"></use></svg>房源
+    </a>
+    <a class="tab" href="create.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-palette-outline"></use></svg>创作
+    </a>
+    <a class="tab" href="customer.html">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-users-outline"></use></svg>客户
+    </a>
+    <a class="tab on" href="me.html" aria-current="page">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-user-outline"></use></svg>个人
+    </a>
+  </div>
+</nav>
+
+<script>
+(function(){
+  var doc = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rises = Array.prototype.slice.call(document.querySelectorAll('[data-rise]'));
+
+  if (!reduce && 'IntersectionObserver' in window) {
+    doc.classList.add('motion');
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) {
+          var el = entry.target;
+          el.style.transitionDelay = Math.min(rises.indexOf(el), 4) * 55 + 'ms';
+          el.classList.add('in');
+          window.setTimeout(function(){ el.style.transitionDelay = ''; }, 900);
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    rises.forEach(function(el){ io.observe(el); });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(tab){
+    tab.addEventListener('click', function(e){
+      var href = tab.getAttribute('href');
+      if (!href) return;
+      if (tab.classList.contains('on')) {
+        e.preventDefault();
+        tab.classList.remove('pop'); void tab.offsetWidth; tab.classList.add('pop');
+        window.setTimeout(function(){ tab.classList.remove('pop'); }, 400);
+        return;
+      }
+      if (reduce) return;
+      e.preventDefault();
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){ t.classList.remove('on'); });
+      tab.classList.add('on');
+      doc.classList.add('leaving');
+      window.setTimeout(function(){ window.location.href = href; }, 180);
+    });
+  });
+})();
+</script>
+</body>
+</html>

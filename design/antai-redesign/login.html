@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="dsh-design" content="miniprogram">
+<title>登录 · 安泰小智</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *{box-sizing:border-box;}
+  html,body{background:var(--bg);}
+  body{
+    margin:0;color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{
+    min-height:100vh;display:flex;flex-direction:column;
+    padding:52px 14px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  /* 顶部品牌 */
+  .topbar{height:44px;display:flex;align-items:center;gap:9px;flex-shrink:0;}
+  .mark{
+    width:30px;height:30px;border-radius:8px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--red);color:#FFF7F3;font-family:var(--serif);
+    font-size:14px;font-weight:700;box-shadow:0 2px 0 var(--red-deep);
+  }
+  .brand{min-width:0;display:flex;align-items:center;gap:8px;}
+  .brand b{font-size:14px;font-weight:600;letter-spacing:.02em;white-space:nowrap;}
+  .brand i{width:1px;height:12px;background:var(--line-strong);flex-shrink:0;}
+  .brand span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  /* 头图 */
+  .hero{
+    position:relative;flex-shrink:0;height:340px;margin:9px -14px 0;
+    overflow:hidden;background:#E8DFD2;
+  }
+  .hero-img{
+    position:absolute;inset:0;
+    background:url("assets/bg-community.jpg") center 42%/cover no-repeat;
+    transform:scale(1.02);
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(180deg, rgba(247,241,233,.08) 0%, rgba(247,241,233,.30) 38%, rgba(247,241,233,.92) 76%, var(--bg) 100%),
+      linear-gradient(90deg, rgba(193,18,31,.18), transparent 55%);
+  }
+  .hero-copy{position:absolute;left:14px;right:14px;bottom:16px;z-index:2;}
+  .eyebrow{display:flex;align-items:center;gap:7px;margin:0 0 7px;font-size:10px;letter-spacing:.14em;color:var(--red-deep);font-weight:600;}
+  .eyebrow::before{content:"";width:16px;height:1px;background:var(--red);}
+  .hero h1{
+    margin:0;font-family:var(--serif);font-size:31px;font-weight:700;
+    line-height:1.22;letter-spacing:.01em;
+  }
+
+  /* 登录卡 */
+  .login-card{
+    position:relative;z-index:3;margin-top:-8px;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow-card);padding:17px 15px 14px;
+  }
+  .login-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .login-head h2{margin:0;font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.3;letter-spacing:.01em;}
+
+  .wechat-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;height:52px;margin-top:15px;border-radius:11px;text-decoration:none;
+    background:var(--red);color:#FFF7F3;font-size:14px;font-weight:600;letter-spacing:.02em;
+    box-shadow:0 3px 0 var(--red-deep),0 12px 22px -16px rgba(138,11,22,.6);
+    transition:transform .12s var(--ease),box-shadow .12s ease;
+  }
+  .wechat-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--red-deep);}
+  .wechat-btn .wx{width:20px;height:20px;flex-shrink:0;}
+
+  .terms{
+    display:flex;align-items:flex-start;gap:7px;margin-top:12px;
+    min-height:44px;padding:1px 0;
+    font-size:10px;line-height:1.6;color:var(--faint);cursor:pointer;
+  }
+  .terms input{position:absolute;opacity:0;width:1px;height:1px;}
+  .terms .box{
+    width:15px;height:15px;border-radius:4px;flex-shrink:0;margin-top:1px;
+    border:1px solid var(--line-strong);background:var(--surface);position:relative;
+  }
+  .terms input:checked + .box{background:var(--red);border-color:var(--red);}
+  .terms input:checked + .box::after{
+    content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;
+    border-right:1.8px solid #FFF7F3;border-bottom:1.8px solid #FFF7F3;
+    transform:rotate(42deg);
+  }
+  .terms a{color:var(--red-deep);text-decoration:none;}
+  .terms span:last-child{min-width:0;}
+
+  .foot{
+    margin-top:auto;padding-top:18px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    font-size:10px;color:var(--faint);letter-spacing:.02em;line-height:1.5;text-align:center;
+  }
+  .foot i{width:3px;height:3px;border-radius:50%;background:var(--line-strong);flex-shrink:0;}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="topbar">
+    <span class="mark" aria-hidden="true">安</span>
+    <div class="brand">
+      <b>安泰小智</b>
+      <i aria-hidden="true"></i>
+      <span>红桥 · 邵公庄店</span>
+    </div>
+  </header>
+
+  <section class="hero" aria-label="安泰小智，门店房产助手">
+    <div class="hero-img" role="img" aria-label="社区公寓内景"></div>
+    <div class="hero-copy">
+      <p class="eyebrow">门店房产助手</p>
+      <h1>把门店的事，<br>交给小智。</h1>
+    </div>
+  </section>
+
+  <section class="login-card" aria-label="微信授权登录">
+    <div class="login-head">
+      <div>
+        <h2>登录安泰小智</h2>
+      </div>
+    </div>
+
+    <a class="wechat-btn" href="home.html">
+      <svg class="wx" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M9.35 3.2C5.28 3.2 2 6.02 2 9.5c0 1.95 1.05 3.67 2.7 4.78l-.62 2.15 2.3-1.12c.78.2 1.6.32 2.44.32h.28a6.55 6.55 0 0 1-.18-1.55c0-3.28 3.05-5.94 6.8-5.94.28 0 .55.01.82.04-.38-2.84-3.26-5.0-6.99-5.0Z"/>
+        <path d="M15.3 10.9c-2.92 0-5.28 2.0-5.28 4.47 0 2.47 2.36 4.47 5.28 4.47.62 0 1.22-.09 1.78-.26l1.95 1.0-.5-1.66c1.4-.8 2.25-2.1 2.25-3.55 0-2.47-2.36-4.47-5.28-4.47Z"/>
+        <circle cx="7.45" cy="9.1" r="1.05" fill="#C1121F"/>
+        <circle cx="11.2" cy="9.1" r="1.05" fill="#C1121F"/>
+        <circle cx="13.8" cy="14.8" r=".85" fill="#C1121F"/>
+        <circle cx="17.0" cy="14.8" r=".85" fill="#C1121F"/>
+      </svg>
+      微信一键登录
+    </a>
+
+    <label class="terms">
+      <input type="checkbox" checked>
+      <span class="box" aria-hidden="true"></span>
+      <span>我已阅读并同意 <a href="javascript:void(0)">《用户协议》</a> 和 <a href="javascript:void(0)">《隐私政策》</a></span>
+    </label>
+  </section>
+
+  <footer class="foot">
+    <span>仅限红桥 · 邵公庄店成员使用</span>
+    <i aria-hidden="true"></i>
+    <span>遇到问题联系店长</span>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="dsh-design" content="miniprogram">
+<title>方向 A · 门店工作台</title>
+<style>
+  :root{
+    --bg:#F5F0E6;
+    --surface:#FFFCF6;
+    --surface-2:#FBF6EC;
+    --ink:#1D1913;
+    --ink-2:#4B4136;
+    --muted:#6C6052;
+    --faint:#776A5A;
+    --line:#E4D8C4;
+    --line-strong:#D5C6AE;
+    --brick:#B63F28;
+    --brick-deep:#8C2C19;
+    --brick-soft:#F8E7E0;
+    --forest:#2C4A3C;
+    --forest-soft:#E8F0E9;
+    --amber:#9A6414;
+    --amber-soft:#FBF0DA;
+    --sans:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:13px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;}
+  .ic{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+  .screen{
+    padding:44px 16px 200px;
+    position:relative;
+    min-height:812px;
+  }
+
+  /* ---------- 顶部 ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;height:44px;}
+  .brand{display:flex;align-items:center;gap:8px;min-width:0;}
+  .brand-mark{width:9px;height:9px;background:var(--brick);flex-shrink:0;}
+  .brand-name{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--ink);white-space:nowrap;}
+  .brand-divider{width:1px;height:10px;background:var(--line-strong);}
+  .brand-store{font-size:10px;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .avatar{
+    width:44px;height:44px;flex-shrink:0;margin-right:-7px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .avatar span{
+    width:30px;height:30px;border-radius:50%;
+    background:var(--surface);border:1px solid var(--line-strong);
+    font-size:11px;font-weight:600;color:var(--forest);
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* ---------- 问候 ---------- */
+  .hello{padding:22px 0 18px;}
+  .date{font-size:10px;letter-spacing:.12em;color:var(--faint);display:flex;align-items:center;gap:8px;}
+  .date::after{content:"";flex:1;height:1px;background:var(--line);}
+  .hello h1{
+    margin:9px 0 0;
+    font-size:29px;font-weight:700;line-height:1.2;
+    letter-spacing:-.02em;color:var(--ink);
+  }
+  .hello p{margin:7px 0 0;font-size:11px;line-height:1.6;color:var(--muted);}
+  .hello p b{color:var(--ink-2);font-weight:600;}
+
+  /* ---------- 今日重点 ---------- */
+  .focus{
+    background:var(--surface);
+    border:1px solid var(--line-strong);
+    border-radius:14px;
+    padding:15px 15px 14px;
+    box-shadow:4px 4px 0 var(--line);
+    position:relative;
+  }
+  .focus::before{
+    content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;
+    background:var(--brick);border-radius:0 2px 2px 0;
+  }
+  .focus-top{display:flex;align-items:center;justify-content:space-between;}
+  .tag{
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--brick-soft);color:var(--brick-deep);
+    font-size:10px;font-weight:600;letter-spacing:.02em;
+    padding:3px 7px;border-radius:3px;
+  }
+  .tag i{width:4px;height:4px;border-radius:50%;background:var(--brick);}
+  .focus-time{font-size:10px;color:var(--faint);}
+  .focus h2{margin:11px 0 0;font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.3;}
+  .focus-meta{margin:4px 0 0;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .focus-foot{
+    margin-top:12px;padding-top:11px;border-top:1px dashed var(--line);
+    display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
+  }
+  .focus-note{margin:0;font-size:11px;line-height:1.55;color:var(--muted);max-width:190px;}
+  .btn-primary{
+    display:inline-flex;align-items:center;gap:4px;flex-shrink:0;
+    height:44px;padding:0 14px;border-radius:8px;
+    background:var(--brick);color:#FFF8F2;
+    font-size:13px;font-weight:600;
+    box-shadow:0 3px 0 var(--brick-deep);
+    transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .btn-primary .ic{width:14px;height:14px;stroke-width:2.2;}
+  .btn-primary:active{transform:translateY(2px);box-shadow:0 1px 0 var(--brick-deep);}
+
+  /* ---------- 门店数据 ---------- */
+  .stats{
+    margin-top:12px;
+    display:grid;grid-template-columns:repeat(3,1fr);
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:12px;padding:11px 0;
+  }
+  .stat{padding:0 13px;position:relative;}
+  .stat + .stat{border-left:1px solid var(--line);}
+  .stat b{
+    display:flex;align-items:baseline;gap:2px;
+    font-size:21px;font-weight:700;line-height:1.1;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;
+  }
+  .stat b em{font-style:normal;font-size:10px;font-weight:500;color:var(--faint);margin-left:1px;}
+  .stat span{display:block;margin-top:4px;font-size:10px;color:var(--muted);letter-spacing:.04em;}
+  .stat:nth-child(2) b{color:var(--forest);}
+  .stat:nth-child(3) b{color:var(--brick);}
+
+  /* ---------- 区块 ---------- */
+  .block{margin-top:24px;}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;padding:0 1px;}
+  .sec-head h3{margin:0;font-size:13px;font-weight:700;letter-spacing:.01em;}
+  .sec-head span{font-size:10px;color:var(--faint);display:inline-flex;align-items:center;gap:1px;}
+  .sec-head span .ic{width:11px;height:11px;stroke-width:2;}
+
+  /* ---------- 带看 ---------- */
+  .visits{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .visit{display:flex;align-items:center;gap:11px;padding:11px 13px;}
+  .visit + .visit{border-top:1px solid var(--line);}
+  .v-time{
+    width:42px;flex-shrink:0;font-size:11px;font-weight:600;color:var(--ink-2);
+    font-variant-numeric:tabular-nums;
+  }
+  .v-main{flex:1;min-width:0;}
+  .v-main b{display:block;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .v-main span{display:block;margin-top:2px;font-size:10px;color:var(--faint);}
+  .v-who{
+    flex-shrink:0;font-size:10px;color:var(--forest);
+    background:var(--forest-soft);border-radius:3px;padding:3px 6px;
+  }
+
+  /* ---------- 筛选 ---------- */
+  .chips{display:flex;gap:6px;margin-bottom:10px;overflow:hidden;}
+  .chip{
+    flex-shrink:0;height:44px;display:inline-flex;align-items:center;
+    font-size:11px;color:var(--muted);
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:0 12px;white-space:nowrap;
+  }
+  .chip.on{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:600;}
+
+  /* ---------- 房源行 ---------- */
+  .listings{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .listing{display:block;width:100%;text-align:left;padding:13px 13px 12px;position:relative;}
+  .listing + .listing{border-top:1px solid var(--line);}
+  .listing:active{background:var(--surface-2);}
+  .l-top{display:flex;align-items:center;gap:6px;}
+  .l-loc{
+    flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .mini-tag{
+    flex-shrink:0;font-size:10px;font-weight:500;padding:2px 5px;border-radius:3px;
+    background:var(--forest-soft);color:var(--forest);
+  }
+  .mini-tag.warn{background:var(--amber-soft);color:var(--amber);}
+  .mini-tag.gray{background:#EFE9DE;color:#675A49;}
+  .l-meta{margin-top:5px;display:flex;align-items:baseline;gap:8px;font-size:10px;color:var(--faint);}
+  .l-meta .area{color:var(--muted);font-variant-numeric:tabular-nums;}
+  .l-bottom{margin-top:9px;display:flex;align-items:flex-end;justify-content:space-between;}
+  .l-price{
+    font-size:17px;font-weight:700;line-height:1;color:var(--ink);
+    letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  }
+  .l-price em{font-style:normal;font-size:10px;font-weight:500;color:var(--muted);margin-left:2px;letter-spacing:0;}
+  .l-sub{font-size:10px;color:var(--faint);}
+  .l-sub b{color:var(--brick);font-weight:600;}
+  .more{
+    width:100%;height:44px;margin-top:8px;
+    border:1px solid var(--line-strong);border-radius:9px;
+    font-size:11px;font-weight:500;color:var(--ink-2);
+    background:var(--surface-2);
+  }
+  .more:active{background:var(--line);}
+
+  /* ---------- 小智 ---------- */
+  .fab{
+    position:fixed;right:16px;bottom:100px;z-index:30;
+    width:44px;height:44px;border-radius:50%;
+    background:var(--forest);color:#F8F3E8;
+    display:flex;align-items:center;justify-content:center;
+    font-size:17px;font-weight:600;
+    box-shadow:0 3px 0 #172E24,0 8px 18px rgba(44,74,60,.18);
+  }
+  .fab:active{transform:translateY(2px);box-shadow:0 1px 0 #172E24;}
+
+  /* ---------- 底栏 ---------- */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--surface);
+    border-top:1px solid var(--line);
+    padding-bottom:34px;
+  }
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);height:52px;}
+  .tab{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:var(--faint);font-size:10px;
+  }
+  .tab .ic{width:20px;height:20px;stroke-width:1.7;}
+  .tab.on{color:var(--brick);font-weight:600;}
+  .tab.on .ic{stroke-width:2.1;}
+
+  :focus-visible{outline:2px solid var(--brick);outline-offset:2px;border-radius:4px;}
+</style>
+</head>
+<body>
+<main class="screen">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">安泰小智</span>
+      <span class="brand-divider"></span>
+      <span class="brand-store">红桥 · 邵公庄店</span>
+    </div>
+  </header>
+
+  <div class="hello">
+    <div class="date">12月4日 · 周五</div>
+    <h1>晚上好，张三</h1>
+    <p>今天 <b>5 组</b>带看已记录，还有 <b>1 套</b>房源等你核对。</p>
+  </div>
+
+  <section class="focus" aria-labelledby="focus-title">
+    <div class="focus-top">
+      <span class="tag"><i></i>待确认 · 1 套</span>
+      <span class="focus-time">今天 09:12 收录</span>
+    </div>
+    <h2 id="focus-title">君隆广场 11号楼 1101</h2>
+    <p class="focus-meta">43㎡ · 1室1厅 · 11/32层 · 南向 · 96 万</p>
+    <div class="focus-foot">
+      <p class="focus-note">「业主急售」还没核对，确认后才进公盘，别的同事看不到。</p>
+      <button class="btn-primary">去确认
+        <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="门店数据">
+    <div class="stat"><b>36</b><span>在册房源</span></div>
+    <div class="stat"><b>28</b><span>在售公盘</span></div>
+    <div class="stat"><b>1</b><span>待你确认</span></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head">
+      <h3>今日带看</h3>
+      <span>全部 5 组<svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg></span>
+    </div>
+    <div class="visits">
+      <div class="visit">
+        <div class="v-time">14:30</div>
+        <div class="v-main"><b>仁爱花园 55号 2单元 903</b><span>2 组客户 · 客户介意朝北</span></div>
+        <span class="v-who">李四</span>
+      </div>
+      <div class="visit">
+        <div class="v-time">16:10</div>
+        <div class="v-main"><b>万科城市之光 3栋 1802</b><span>1 组客户 · 约了周日复看</span></div>
+        <span class="v-who">张三</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head">
+      <h3>房源池</h3>
+    </div>
+    <div class="chips" role="tablist" aria-label="房源状态筛选">
+      <button class="chip on" role="tab" aria-selected="true">全部 36</button>
+      <button class="chip" role="tab" aria-selected="false">在售 28</button>
+      <button class="chip" role="tab" aria-selected="false">待确认 1</button>
+      <button class="chip" role="tab" aria-selected="false">淘宝池 7</button>
+    </div>
+    <div class="listings">
+      <button class="listing">
+        <div class="l-top">
+          <span class="l-loc">仁爱花园 55号 903</span>
+          <span class="mini-tag">公盘</span>
+        </div>
+        <div class="l-meta"><span>1室1厅</span><span class="area">46.5㎡</span><span>9/10层</span><span>满五唯一</span></div>
+        <div class="l-bottom">
+          <span class="l-price">118<em>万</em></span>
+          <span class="l-sub">带看 <b>3</b> 次 · 昨天更新</span>
+        </div>
+      </button>
+      <button class="listing">
+        <div class="l-top">
+          <span class="l-loc">远洋新干线 1-1-111</span>
+          <span class="mini-tag gray">淘宝池</span>
+        </div>
+        <div class="l-meta"><span>3室2厅</span><span class="area">150㎡</span><span>1/1层</span><span>带院子</span></div>
+        <div class="l-bottom">
+          <span class="l-price">320<em>万</em></span>
+          <span class="l-sub">带看 <b>1</b> 次 · 12月2日</span>
+        </div>
+      </button>
+      <button class="listing">
+        <div class="l-top">
+          <span class="l-loc">仁爱花园 12号 501</span>
+          <span class="mini-tag">公盘</span>
+        </div>
+        <div class="l-meta"><span>2室1厅</span><span class="area">68㎡</span><span>5/6层</span><span>南北通透</span></div>
+        <div class="l-bottom">
+          <span class="l-price">152<em>万</em></span>
+          <span class="l-sub">带看 <b>2</b> 次 · 11月30日</span>
+        </div>
+      </button>
+    </div>
+    <button class="more">查看全部 36 套</button>
+  </section>
+
+  <button class="fab" aria-label="打开小智">智</button>
+</main>
+
+<nav class="tabbar" aria-label="主导航">
+  <div class="tabs">
+    <button class="tab on" aria-current="page">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-home-outline"></use></svg>
+      房源
+    </button>
+    <button class="tab">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-palette-outline"></use></svg>
+      创作
+    </button>
+    <button class="tab">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-users-outline"></use></svg>
+      客户
+    </button>
+    <button class="tab">
+      <svg class="ic" aria-hidden="true"><use href="icons.svg#ic-tabler-user-outline"></use></svg>
+      个人
+    </button>
+  </div>
+</nav>
+</body>
+</html>

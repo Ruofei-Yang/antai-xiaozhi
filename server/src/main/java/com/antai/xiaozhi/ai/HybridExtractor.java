@@ -46,7 +46,10 @@ public class HybridExtractor {
 
     /** 查询缓存；未命中才真正抽取。 */
     public Extraction extract(String text) {
+        //这个require方法是差错检验，写的还挺细的
         String safeText = Texts.require(text, MAX_TEXT_CHARS, "解析文本");
+
+        //？？这里太高深了我根本不知道在干什么，你直接看抽取方法吧
         return cache.computeIfAbsent(safeText, this::doExtract);
     }
 

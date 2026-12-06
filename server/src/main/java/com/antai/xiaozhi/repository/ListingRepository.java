@@ -14,6 +14,7 @@ import java.util.Optional;
  */
 public interface ListingRepository {
 
+    // -------- 读 --------
     List<ListingVO> findPage(ListingQuery q);
 
     long count(ListingQuery q);
@@ -24,6 +25,8 @@ public interface ListingRepository {
 
     Optional<ListingVO> findByCrmNo(String crmNo);
 
+    // -------- 写 --------
+    // 返回带自增 id / 标签 / 数据库时间的完整 VO
     ListingVO save(ListingVO vo, Long memberId);
 
     void updateStatus(Long id, String status, Long memberId);

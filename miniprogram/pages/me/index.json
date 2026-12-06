@@ -1,6 +1,5 @@
 {
-  "navigationBarTitleText": "个人",
-  "usingComponents": {
-    "xiaozhi": "/components/xiaozhi/index"
-  }
+  "navigationStyle": "custom",
+  "backgroundColor": "#F7F1E9",
+  "usingComponents": {}
 }

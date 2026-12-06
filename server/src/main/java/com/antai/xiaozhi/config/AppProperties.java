@@ -18,7 +18,9 @@ public class AppProperties {
 
     @Data
     public static class Jwt {
+        // 签名密钥；生产必须放环境变量，不能提交到 git
         private String secret;
+        // token 有效期（小时），默认 7 天
         private long ttlHours = 168;
     }
 
@@ -26,16 +28,20 @@ public class AppProperties {
     public static class Wx {
         private String appid;
         private String secret;
+        // 本地开发不连微信服务器，用 mockOpenid 直接模拟登录
         private boolean mock = true;
+        // mock=true 时所有登录都会映射到这个 openid
         private String mockOpenid = "mock_1";
     }
 
     @Data
     public static class Link {
         private boolean enabled = true;
+        // 仅测试环境可打开；线上必须 false，防止 SSRF 访问内网
         private boolean allowPrivate = false;
         private int timeoutMs = 8000;
         private int maxBytes = 512 * 1024;
+        // 每个成员每分钟最多解析几个链接
         private int ratePerMinute = 3;
         private int maxTextChars = 5000;
     }

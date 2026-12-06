@@ -5,6 +5,13 @@ function uuid() {
 }
 
 Component({
+  properties: {
+    hiddenBall: {
+      type: Boolean,
+      value: false
+    }
+  },
+
   data: {
     open: false,
     text: '',
@@ -33,6 +40,10 @@ Component({
   },
 
   methods: {
+    open: function () {
+      this.setData({ open: true, bubble: false });
+    },
+
     toggle: function () {
       this.setData({ open: !this.data.open, bubble: false });
     },
